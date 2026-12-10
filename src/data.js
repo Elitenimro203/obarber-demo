@@ -110,7 +110,8 @@ export function plan(state, now) {
   const free = {};
   for (const b of BARBERS) {
     const cur = state.tickets.find((t) => t.status === 'service' && t.barber === b.id);
-    free[b.id] = cur ? Math.max(now, cur.started + duration(cur)) : now;
+    // Un fauteuil occupé, même en retard, passe après un fauteuil vraiment libre.
+    free[b.id] = cur ? Math.max(now + 1, cur.started + duration(cur)) : now;
   }
   const eta = {};
   const waiting = state.tickets.filter((t) => t.status === 'waiting').sort((a, b) => a.n - b.n);
