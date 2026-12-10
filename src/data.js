@@ -1,24 +1,30 @@
-// Données de démonstration. Prix et durées : hypothèses à confirmer avec le salon.
+// Données de démonstration. Coupe homme 2 000 F et coupe enfant 1 000 F : affiche du salon.
+// Les autres prix et toutes les durées sont des hypothèses à confirmer avec le salon.
 export const SERVICES = [
-  { id: 'coupe', name: 'Coupe homme', price: 3500, dur: 30 },
-  { id: 'cb', name: 'Coupe + barbe', price: 5500, dur: 40 },
-  { id: 'degrade', name: 'Dégradé', price: 4000, dur: 35 },
-  { id: 'barbe', name: 'Barbe', price: 2000, dur: 20 },
-  { id: 'enfant', name: 'Coupe enfant', price: 2500, dur: 20 },
+  { id: 'coupe', name: 'Coupe homme', price: 2000, dur: 30, icon: 'scissors' },
+  { id: 'cb', name: 'Coupe + barbe', price: 3000, dur: 40, icon: 'combo' },
+  { id: 'degrade', name: 'Dégradé', price: 2500, dur: 35, icon: 'clipper' },
+  { id: 'barbe', name: 'Barbe', price: 1000, dur: 20, icon: 'beard' },
+  { id: 'enfant', name: 'Coupe enfant', price: 1000, dur: 20, icon: 'kid' },
 ];
 
 export const EXTRAS = [
-  { id: 'barbe', name: 'Barbe', price: 2000, dur: 20 },
-  { id: 'contours', name: 'Contours', price: 1000, dur: 10 },
-  { id: 'soin', name: 'Soin barbe', price: 1500, dur: 10 },
-  { id: 'produit', name: 'Cire coiffante', price: 3000, dur: 0 },
+  { id: 'barbe', name: 'Barbe', price: 1000, dur: 20, icon: 'beard' },
+  { id: 'contours', name: 'Contours', price: 500, dur: 10, icon: 'clipper' },
+  { id: 'soin', name: 'Soin barbe', price: 1000, dur: 10, icon: 'beard' },
+  { id: 'produit', name: 'Cire coiffante', price: 3000, dur: 0, icon: 'combo' },
 ];
 
+// Photos : Unsplash, en attendant celles du salon (avec l'accord des coiffeurs).
+export const photo = (id, w = 400) => `https://images.unsplash.com/photo-${id}?w=${w}&q=80&auto=format&fit=crop`;
 export const BARBERS = [
-  { id: 'ib', name: 'Ibrahim', chair: 2, ini: 'IB' },
-  { id: 'ya', name: 'Yao', chair: 3, ini: 'YA' },
-  { id: 'se', name: 'Serge', chair: 1, ini: 'SE' },
+  { id: 'ib', name: 'Ibrahim', chair: 2, ini: 'IB', img: photo('1657815695620-2a0171bf2cf2', 200) },
+  { id: 'ya', name: 'Yao', chair: 3, ini: 'YA', img: photo('1744636574936-9b3de5c85d0d', 200) },
+  { id: 'se', name: 'Serge', chair: 1, ini: 'SE', img: photo('1630541641285-dc0e4a454846', 200) },
 ];
+export const SCENES = ['1567894340315-735d7c361db0', '1512864084360-7c0c4d0a0845', '1653758265969-b048bb0b328a', '1686671805337-7d8aa64b965f', '1699641975121-5c3f55a553e5'].map((id) => photo(id, 900));
+export const METHOD_STYLE = { cash: ['#E9E4DA', 'F'], wave: ['#1DC8F2', 'W'], om: ['#FF7900', 'OM'], mtn: ['#FFCB05', 'M'] };
+export const FOND = 10000;
 
 export const METHODS = [
   { id: 'cash', name: 'Espèces' },
@@ -64,10 +70,10 @@ export function seed(scenario = 'live', resetAt = Date.now()) {
   return { v: 1, scenario, startMin: hm(15, 20), resetAt, tickets, appts, undo: {}, closure: null };
 }
 
-// Salon 2 est fictif : chiffres figés pour la comparaison.
+// Riviera Palmeraie : chiffres fictifs, figés pour la comparaison.
 export const SALON2 = {
-  name: 'Salon 2',
-  today: { rev: 41300, n: 8, wait: 31 },
+  name: 'Riviera Palmeraie',
+  today: { rev: 47000, n: 18, wait: 14 },
   week: { rev: 601800, n: 118, wait: 27 },
   month: { rev: 2412500, n: 472, wait: 25 },
   chairs: [

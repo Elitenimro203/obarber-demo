@@ -1,136 +1,131 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore } from './store.jsx';
-import { Icon, ProfileChip, Back } from './ui.jsx';
-import { BARBERS, SALON2, MBADON_BASE, dayStats, money, clock } from './data.js';
+import { BARBERS, METHODS, METHOD_STYLE, SCENES, SALON2, dayStats, total, label, money, clock, duration, barberName } from './data.js';
+import { Ic, Ring, useToast, Nav, today, NetBadge } from './ui.jsx';
 
-const round50 = (x) => Math.round(x / 50) * 50;
+const WEEK = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+const TYP = [40, 21, 24, 26, 30, 46, 38]; // clients par jour, fictif : pics lundi et week-end (terrain)
+const R2 = { rec: 0.8, mix: { cash: 15000, wave: 22000, om: 6500, mtn: 3500 } };
 
-export function Direct() {
-  const { state, now, go } = useStore();
-  const [salon, setSalon] = useState('mb');
-  const d = dayStats(state);
-  const waiting = state.tickets.filter((t) => t.status === 'waiting');
-  const topay = state.tickets.filter((t) => t.status === 'topay').length;
-  const busy = state.tickets.filter((t) => t.status === 'service');
-  const wait = waiting.length ? Math.max(...waiting.map((t) => Math.floor(now - t.created))) : 0;
-  const cl = state.closure;
-  const s2 = salon === 's2';
-
-  const head = s2 ? { rev: SALON2.today.rev, n: SALON2.today.n } : { rev: d.rev, n: d.n };
-  const chairs = s2
-    ? SALON2.chairs
-    : BARBERS.map((b) => {
-        const t = busy.find((x) => x.barber === b.id);
-        return { name: b.name, ini: b.ini, label: t ? `#${t.n} · ${Math.floor(now - t.started)} min` : 'Libre' };
-      });
-  const shownWait = s2 ? SALON2.today.wait : wait;
-  const hot = shownWait >= 20;
-
-  return (
-    <div className="screen">
-      <div className="between">
-        <button type="button" className="chip" onClick={() => setSalon(s2 ? 'mb' : 's2')} aria-label="Changer de salon">
-          {s2 ? 'Salon 2' : "M'Badon"} <Icon name="down" size={14} width={2.2} />
-        </button>
-        <ProfileChip label="Patron" />
-      </div>
-      <div className="stack" style={{ gap: 4 }}>
-        <span className="row small mute" style={{ gap: 8 }}><span className="dot" style={{ background: '#5BC08A' }} />En direct · mercredi 2 décembre, {clock(now)}</span>
-        <span className="bebas" style={{ fontSize: 84, lineHeight: 0.85 }}>{money(head.rev)}</span>
-        <span className="small mute">FCFA encaissés · {head.n} clients · panier moyen {money(head.n ? round50(head.rev / head.n) : 0)}</span>
-      </div>
-      <div className="scroll">
-        {!s2 && cl && (
-          <div className={cl.gap ? 'alert' : 'okbox'}>
-            <Icon name={cl.gap ? 'warn' : 'check'} color={cl.gap ? '#E8A33D' : '#5BC08A'} width={2} />
-            <span className="grow">Caisse clôturée à {clock(cl.at)} · {cl.gap ? `écart ${cl.gap > 0 ? '+' : '−'}${money(Math.abs(cl.gap))} FCFA` : 'aucun écart'}{cl.note ? ` · « ${cl.note} »` : ''}</span>
-          </div>
-        )}
-        <section className="stack" style={{ gap: 8 }}>
-          <span className="eyebrow">Fauteuils · {s2 ? '1 occupé' : `${busy.length} occupé${busy.length > 1 ? 's' : ''} · ${topay} à encaisser`}</span>
-          <div className="list" style={{ background: '#1A1B1F', border: 0 }}>
-            {chairs.map((c) => (
-              <div key={c.name} className="li" style={{ minHeight: 58 }}>
-                <span className="avatar">{c.ini}</span>
-                <span className="grow" style={{ fontWeight: 500 }}>{c.name}</span>
-                <span className="small nowrap" style={{ color: c.label === 'Libre' ? '#5BC08A' : '#A9AEB8' }}>{c.label}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-        <div className="row card" style={{ flexDirection: 'row', padding: 14, borderRadius: 14 }}>
-          <span className="dot" style={{ background: hot ? '#E8A33D' : '#5BC08A' }} />
-          <span className="grow">Attente à l'accueil</span>
-          <span className="nowrap" style={{ fontWeight: 600, color: hot ? '#E8A33D' : undefined }}>{shownWait ? `${shownWait} min` : 'personne'}</span>
-        </div>
-      </div>
-      <button type="button" className="primary" style={{ height: 56 }} onClick={() => go('patron-comparer')}>Comparer les salons</button>
-      <span className="small mute" style={{ textAlign: 'center', marginTop: -8 }}>Données de démonstration{s2 ? '. Salon 2 est fictif.' : ''}</span>
-    </div>
-  );
+function Count({ value }) {
+  const [shown, setShown] = useState(value);
+  const from = useRef(value);
+  useEffect(() => {
+    const a = from.current, b = value, t0 = performance.now();
+    let raf;
+    const f = (t) => { const k = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - k, 3); setShown(a + (b - a) * e); if (k < 1) raf = requestAnimationFrame(f); else from.current = b; };
+    raf = requestAnimationFrame(f);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return <>{money(shown).split(' ').map((g, i) => <span key={i}>{i > 0 && <i className="sp" />}{g}</span>)}<small> F</small></>;
 }
 
-export function Comparer() {
-  const { state } = useStore();
-  const [period, setPeriod] = useState('week');
-  const d = dayStats(state);
-  const mb =
-    period === 'today'
-      ? { rev: d.rev, n: d.n, wait: MBADON_BASE.todayWait }
-      : { rev: MBADON_BASE[period].rev + d.rev, n: MBADON_BASE[period].n + d.n, wait: MBADON_BASE[period].wait };
-  const s2 = SALON2[period];
-  const unit = { today: "aujourd'hui", week: 'cette semaine', month: 'ce mois' }[period];
-  const ratio = s2.wait / mb.wait;
-  const ratioTxt = ratio >= 1.8 && ratio < 2 ? 'presque 2 fois' : ratio >= 2 ? `${ratio.toFixed(1).replace('.', ',')} fois` : `${Math.round((ratio - 1) * 100)} %`;
-  const rows = [
-    ['Clients', mb.n, s2.n],
-    ['Panier moyen', money(mb.n ? round50(mb.rev / mb.n) : 0), money(round50(s2.rev / s2.n))],
-  ];
+export default function Patron() {
+  const { state, now, go } = useStore();
+  const [toastNode, toast] = useToast();
+  const [seg, setSeg] = useState('mb');
+  const st = dayStats(state);
+  const lastPaid = useRef(st.n);
+  useEffect(() => {
+    if (st.n > lastPaid.current) { const t = [...st.paid].sort((a, b) => b.paidAt - a.paidAt)[0]; toast(`+ ${money(total(t))} F · ${METHODS.find((m) => m.id === t.method)?.name}`, `${barberName(t.barber)} vient d'encaisser le Nº ${t.n}`); }
+    lastPaid.current = st.n;
+  }, [st.n, st.paid, toast]);
+
+  const started = state.tickets.filter((t) => t.started);
+  const waitAvg = started.length ? Math.round(started.reduce((s, t) => s + (t.started - t.created), 0) / started.length) : 0;
+  const waiting = state.tickets.filter((t) => t.status === 'waiting').sort((a, b) => a.n - b.n);
+  const busy = BARBERS.filter((b) => state.tickets.some((t) => t.status === 'service' && t.barber === b.id)).length;
+  const mb = { name: "M'Badon", rev: st.rev, n: st.n, wait: waitAvg, mix: st.byMethod, img: SCENES[0] };
+  const rp = { name: SALON2.name, rev: SALON2.today.rev, n: SALON2.today.n, wait: SALON2.today.wait, mix: R2.mix, img: SCENES[2] };
+  const all = { name: 'Les deux', rev: mb.rev + rp.rev, n: mb.n + rp.n, wait: Math.round((mb.wait * mb.n + rp.wait * rp.n) / Math.max(1, mb.n + rp.n)), mix: Object.fromEntries(METHODS.map((m) => [m.id, mb.mix[m.id] + rp.mix[m.id]])), img: SCENES[3] };
+  const v = seg === 'mb' ? mb : seg === 'rp' ? rp : all;
+  const mixTot = Object.values(v.mix).reduce((a, b) => a + b, 0) || 1;
+  const dow = (new Date().getDay() + 6) % 7;
+  const mul = seg === 'all' ? 1.8 : 1;
+  const mx = Math.max(...TYP) * mul;
+  const feed = [...st.paid].sort((a, b) => b.paidAt - a.paidAt).slice(0, 6);
 
   return (
-    <div className="screen">
-      <div className="between">
-        <div className="row">
-          <Back to="patron" label="Retour au direct" />
-          <span className="bebas" style={{ fontSize: 40, lineHeight: 1 }}>Comparer</span>
+    <div className="pg-pat">
+      <main className="app">
+        <header className="top">
+          <button type="button" className="logo press" onClick={() => go('accueil')}>O’ BARBER</button>
+          <div className="hi"><small><NetBadge /></small><b>Bonsoir, patron</b></div>
+          <button type="button" className="rb press" aria-label="Notifications"><Ic name="bell" />{state.closure && <span className="n" />}</button>
+        </header>
+        <div className="seg">{[['mb', "M'Badon"], ['rp', SALON2.name], ['all', 'Les deux']].map(([k, l]) => <button type="button" key={k} className={seg === k ? 'on' : ''} onClick={() => setSeg(k)}>{l}</button>)}</div>
+
+        <section className="hero swap" key={seg}>
+          <img src={v.img} alt="" />
+          {seg === 'mb' && waiting.length > 0 && <div className="float"><div className="stack">{waiting.slice(0, 3).map((w) => <i key={w.n}>{w.n}</i>)}</div><div><b>{waiting.length}</b><small>en attente</small></div></div>}
+          <div className="tx">
+            <span className="chip"><span className="live"><i /> {seg === 'mb' ? 'En direct' : seg === 'rp' ? 'Fictif' : 'En direct + fictif'}</span></span> <span className="chip acc">{today()}, {clock(now)}</span>
+            <div className="big"><Count value={v.rev} /></div>
+            <div className="sub">encaissés aujourd'hui · {v.n} clients</div>
+          </div>
+        </section>
+        <div className="kpis">
+          <div className="kpi"><b>{v.wait} min</b><span>attente moyenne</span></div>
+          <div className="kpi"><b>{money(Math.round(v.rev / Math.max(1, v.n) / 50) * 50)} F</b><span>panier moyen</span></div>
+          <div className="kpi"><b>{seg === 'mb' ? `${busy}/3` : seg === 'rp' ? '2/3' : `${busy + 2}/6`}</b><span>fauteuils pris</span></div>
         </div>
-        <ProfileChip label="Patron" />
-      </div>
-      <div className="tabs light">
-        {[['today', "Aujourd'hui"], ['week', 'Semaine'], ['month', 'Mois']].map(([k, l]) => (
-          <button key={k} type="button" aria-pressed={period === k} style={{ fontSize: 14 }} onClick={() => setPeriod(k)}>{l}</button>
-        ))}
-      </div>
-      <div className="card" style={{ flexDirection: 'row', padding: 14, borderRadius: 14 }}>
-        <span style={{ lineHeight: 1.4 }}>
-          {ratio > 1.1
-            ? <>Salon 2 fait attendre ses clients <b>{ratio >= 1.8 ? ratioTxt + ' plus longtemps' : ratioTxt + ' de plus'}</b> que M'Badon ({s2.wait} min contre {mb.wait}).</>
-            : <>Les deux salons font attendre leurs clients à peu près autant ({mb.wait} et {s2.wait} min).</>}
-        </span>
-      </div>
-      <div className="grid2">
-        <div className="stack" style={{ padding: 14, borderRadius: 16, background: '#F4F3EF', color: '#0F0F11', gap: 4 }}>
-          <span className="small" style={{ fontWeight: 600 }}>M'Badon</span>
-          <span className="bebas" style={{ fontSize: 'clamp(34px,11vw,44px)', lineHeight: 0.9 }}>{money(mb.rev)}</span>
-          <span className="small" style={{ color: '#434B5A' }}>FCFA {unit}</span>
-        </div>
-        <div className="stack" style={{ padding: 14, borderRadius: 16, background: '#1A1B1F', border: '1px solid #6B7383', gap: 4 }}>
-          <span className="small" style={{ fontWeight: 600 }}>Salon 2</span>
-          <span className="bebas" style={{ fontSize: 'clamp(34px,11vw,44px)', lineHeight: 0.9 }}>{money(s2.rev)}</span>
-          <span className="small mute">FCFA {unit}</span>
-        </div>
-      </div>
-      <div className="stack" style={{ borderTop: '1px solid #2A2C32' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr', padding: '12px 0', borderBottom: '1px solid #2A2C32' }} className="small mute"><span /><span>M'Badon</span><span>Salon 2</span></div>
-        {rows.map(([k, a, b]) => (
-          <div key={k} style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr', padding: '12px 0', borderBottom: '1px solid #2A2C32' }}><span className="mute">{k}</span><span>{a}</span><span>{b}</span></div>
-        ))}
-        <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr', padding: '12px 0', borderBottom: '1px solid #2A2C32' }}>
-          <span className="mute">Attente moyenne</span><span>{mb.wait} min</span>
-          <span style={{ color: s2.wait > mb.wait * 1.3 ? '#E8A33D' : undefined, fontWeight: 600 }}>{s2.wait} min</span>
-        </div>
-      </div>
-      <span className="small mute" style={{ marginTop: 'auto' }}>Données de démonstration. Salon 2 est fictif. M'Badon inclut les tickets de la démo.</span>
+
+        {state.closure && seg !== 'rp' && (
+          <div className="pay" style={{ marginTop: 10 }}><div className="ic"><Ic name="check" /></div><div className="t"><b>Caisse de M'Badon clôturée à {clock(state.closure.at)}</b><span>{state.closure.diff === 0 ? 'Caisse juste' : `Écart de ${money(state.closure.diff)} F`}</span></div></div>
+        )}
+
+        {seg !== 'rp' && (<>
+          <div className="sec"><h2>L'équipe de M'Badon</h2><span>en ce moment</span></div>
+          <section className="bars">
+            {BARBERS.map((b) => {
+              const c = state.tickets.find((t) => t.status === 'service' && t.barber === b.id);
+              const mine = st.paid.filter((t) => t.barber === b.id);
+              const rev = mine.reduce((s, t) => s + total(t), 0);
+              const left = c ? Math.max(0, Math.ceil(c.started + duration(c) - now)) : 0;
+              return <div key={b.id} className={'bar' + (c ? '' : ' free')}><Ring img={b.img} free={!c} pc={c ? (now - c.started) / duration(c) : 0} /><div className="nm">{b.name}</div><div className="money">{money(rev)} F</div><div className="cnt">{mine.length} clients · {c ? `encore ${left} min` : 'libre'}</div></div>;
+            })}
+          </section>
+        </>)}
+
+        <div className="sec"><h2>Comment ils paient</h2><span>aujourd'hui</span></div>
+        <section className="mix">
+          <div className="mixbar">{METHODS.map((m) => <span key={m.id} style={{ flexGrow: v.mix[m.id], background: METHOD_STYLE[m.id][0] }} />)}</div>
+          <div className="mixl">{METHODS.map((m) => <div key={m.id}><i style={{ background: METHOD_STYLE[m.id][0] }} />{m.name}<b>{Math.round(v.mix[m.id] / mixTot * 100)} %</b></div>)}</div>
+        </section>
+
+        <div className="sec"><h2>Tes salons</h2><span>aujourd'hui</span></div>
+        <section className="cmp">
+          {[['mb', mb], ['rp', rp]].map(([k, s]) => (
+            <button type="button" key={k} className={'sal press' + (seg === k ? ' me' : '')} onClick={() => setSeg(k)}>
+              <img src={s.img.replace('w=900', 'w=500')} alt="" />
+              <div className="tx"><span className={'chip' + (k === 'mb' ? ' acc' : '')}>{k === 'mb' ? 'En direct' : 'Fictif'}</span><b>{money(s.rev)} F</b><small>{s.name} · {s.n} clients · attente {s.wait} min</small></div>
+            </button>
+          ))}
+        </section>
+
+        <div className="sec"><h2>La semaine</h2><span>clients par jour</span></div>
+        <section className="week">
+          <div className="wk">{WEEK.map((d, i) => { const val = i === dow ? v.n : TYP[i] * mul; const cls = i === dow ? 'today' : (i === 0 || i >= 5) ? 'pk' : ''; return <div key={d} className={cls}><em style={{ height: `${Math.max(6, Math.min(100, val / mx * 100))}%`, opacity: i > dow ? 0.35 : 1 }} /><span>{d}</span></div>; })}</div>
+          <div className="wnote">Les pics restent <b>le lundi et le week-end</b>. Les autres jours de la semaine sont fictifs.</div>
+        </section>
+
+        {seg !== 'rp' && (<>
+          <div className="sec"><h2>Au fil de l'eau</h2><span>M'Badon</span></div>
+          <section className="feed">
+            {feed.map((t) => (
+              <div key={t.n} className="f"><span className="lg" style={{ background: METHOD_STYLE[t.method][0] }}>{METHOD_STYLE[t.method][1]}</span><div className="t"><b>Nº {t.n} encaissé · {label(t)}</b><span>{barberName(t.barber)} · {METHODS.find((m) => m.id === t.method)?.name} · {now - t.paidAt < 1 ? "à l'instant" : now - t.paidAt < 90 ? `il y a ${Math.round(now - t.paidAt)} min` : clock(t.paidAt)}</span></div><div className="a">{money(total(t))} F</div></div>
+            ))}
+          </section>
+        </>)}
+      </main>
+      <Nav items={[
+        { icon: 'home', label: 'En direct', on: true, onClick: () => window.scrollTo({ top: 0, behavior: 'smooth' }) },
+        { icon: 'pin', label: 'Salons', onClick: () => document.querySelector('.cmp')?.scrollIntoView({ behavior: 'smooth' }) },
+        { icon: 'chart', label: 'La semaine', plus: true, onClick: () => document.querySelector('.week')?.scrollIntoView({ behavior: 'smooth' }) },
+        { icon: 'user', label: 'Équipe', onClick: () => document.querySelector('.bars')?.scrollIntoView({ behavior: 'smooth' }) },
+        { icon: 'swap', label: 'Changer de poste', onClick: () => go('accueil') },
+      ]} />
+      {toastNode}
     </div>
   );
 }

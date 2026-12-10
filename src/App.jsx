@@ -1,60 +1,54 @@
 import { useState } from 'react';
 import { useStore } from './store.jsx';
-import { Icon, NetBadge } from './ui.jsx';
-import { File, Nouveau, Heure, Encaisser, Paye, Journal, Cloture } from './Caisse.jsx';
-import { Choix, MaFile, Prestation } from './Coiffeur.jsx';
-import { Direct, Comparer } from './Patron.jsx';
+import { Ic, NetBadge, Ring } from './ui.jsx';
+import { BARBERS, SCENES } from './data.js';
+import Caisse from './Caisse.jsx';
+import Coiffeur, { ChoixCoiffeur } from './Coiffeur.jsx';
+import Patron from './Patron.jsx';
+import Ticket from './Ticket.jsx';
 
 function Accueil() {
-  const { go, dispatch, state, net } = useStore();
+  const { go, dispatch } = useStore();
   const [confirm, setConfirm] = useState(false);
-  const profiles = [
-    { to: 'caisse', icon: 'till', title: 'Caisse', sub: 'File du jour et encaissement' },
-    { to: 'coiffeur', icon: 'scissors', title: 'Coiffeur', sub: 'Ma file et prestation en cours' },
-    { to: 'patron', icon: 'chart', title: 'Patron', sub: 'Recette en direct, tous les salons' },
+  let saved = null;
+  try { saved = localStorage.getItem('obarber-coiffeur'); } catch {}
+  const roles = [
+    { to: 'caisse', icon: 'till', title: 'Caisse', sub: "La file, l'encaissement, la clôture" },
+    { to: saved ? 'coiffeur-' + saved : 'coiffeur', icon: 'scissors', title: 'Coiffeur', sub: 'Mon client, Terminé, mon registre' },
+    { to: 'patron', icon: 'chart', title: 'Patron', sub: 'La recette en direct, tous les salons' },
   ];
   return (
-    <div className="screen" style={{ paddingTop: 'calc(48px + env(safe-area-inset-top,0px))', gap: 36 }}>
-      <div className="stack" style={{ gap: 12 }}>
-        <div className="row" style={{ gap: 10 }}>
-          <span className="dot" style={{ background: '#D8352A' }} />
-          <span className="small mute">M'Badon · Espace hommes</span>
-        </div>
-        <div className="bebas" style={{ fontSize: 88, lineHeight: 0.85 }}>O<span style={{ color: '#D8352A' }}>'</span>BARBER</div>
-        <p className="mute" style={{ margin: 0, lineHeight: 1.5, maxWidth: 280 }}>Votre salon dans votre poche. Choisissez votre poste pour commencer.</p>
-      </div>
-      <div className="stack" style={{ gap: 12 }}>
-        {profiles.map((p) => (
-          <button key={p.to} type="button" className="card" style={{ flexDirection: 'row', alignItems: 'center', gap: 16, padding: 20, textAlign: 'left' }} onClick={() => go(p.to)}>
-            <span style={{ width: 48, height: 48, borderRadius: 12, background: '#434B5A', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name={p.icon} size={22} /></span>
-            <span className="stack grow">
-              <span className="bebas" style={{ fontSize: 28, lineHeight: 1 }}>{p.title}</span>
-              <span className="small mute">{p.sub}</span>
-            </span>
-            <Icon name="next" color="#A9AEB8" />
+    <main className="app">
+      <header className="top"><div className="logo">O’ BARBER</div><div className="hi"><small><NetBadge /></small><b>M'Badon · espace hommes</b></div></header>
+      <section className="hero swap" style={{ height: 260 }}>
+        <img src={SCENES[0]} alt="" />
+        <div className="tx"><span className="chip acc">Démo en direct</span><h1>Tout le salon, <span>en direct</span>.</h1><div className="sub">Choisis le poste de ce téléphone.</div></div>
+      </section>
+      <section className="roles">
+        {roles.map((r) => (
+          <button key={r.title} type="button" className="role press" onClick={() => go(r.to)}>
+            <span className="ic"><Ic name={r.icon} /></span>
+            <span style={{ flex: 1 }}><b>{r.title}</b><span>{r.sub}</span></span>
+            <Ic name="arrow" style={{ color: 'var(--mute)' }} />
           </button>
         ))}
-      </div>
-      <div className="stack" style={{ marginTop: 'auto', gap: 10 }}>
+      </section>
+      <p style={{ color: 'var(--mute)', fontSize: 13, margin: '16px 4px 0', lineHeight: 1.5 }}>Le client, lui, n'a rien à installer : la caisse lui montre un QR qui ouvre son ticket.</p>
+      <div style={{ marginTop: 24 }}>
         {confirm ? (
-          <div className="card" style={{ gap: 10 }}>
-            <span style={{ fontWeight: 600 }}>Recommencer la démo depuis :</span>
-            <div className="grid2">
-              <button type="button" className="secondary" onClick={() => { dispatch({ type: 'reset', scenario: 'live', resetAt: Date.now() }); setConfirm(false); }}>15 h 20, salon plein</button>
-              <button type="button" className="secondary" onClick={() => { dispatch({ type: 'reset', scenario: 'morning', resetAt: Date.now() }); setConfirm(false); }}>8 h 30, ouverture</button>
+          <div className="card" style={{ display: 'grid', gap: 10 }}>
+            <b>Recommencer la démo depuis :</b>
+            <div className="pickbar" style={{ gridTemplateColumns: '1fr 1fr', marginTop: 0 }}>
+              <button type="button" className="btn ghost press" onClick={() => { dispatch({ type: 'reset', scenario: 'live', resetAt: Date.now() }); setConfirm(false); }}>15 h 20, salon plein</button>
+              <button type="button" className="btn ghost press" onClick={() => { dispatch({ type: 'reset', scenario: 'morning', resetAt: Date.now() }); setConfirm(false); }}>8 h 30, ouverture</button>
             </div>
-            <button type="button" className="small mute" style={{ background: 'none', border: 0, minHeight: 36 }} onClick={() => setConfirm(false)}>Annuler</button>
+            <button type="button" className="linkbtn" onClick={() => setConfirm(false)}>Annuler</button>
           </div>
         ) : (
-          <div className="between small mute">
-            <NetBadge net={net} />
-            <button type="button" className="row small mute" style={{ background: 'none', border: 0, minHeight: 44, gap: 6, padding: 0 }} onClick={() => setConfirm(true)}>
-              <Icon name="reset" size={16} /> Recommencer
-            </button>
-          </div>
+          <button type="button" className="linkbtn" style={{ display: 'flex', alignItems: 'center', gap: 6 }} onClick={() => setConfirm(true)}><Ic name="reset" size={16} /> Recommencer la démo (tous les téléphones)</button>
         )}
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -62,23 +56,16 @@ export default function App() {
   const { route, net } = useStore();
   const parts = route.split('-');
   let view;
-  if (route === 'caisse') view = <File />;
-  else if (route === 'caisse-nouveau') view = <Nouveau />;
-  else if (route === 'caisse-heure') view = <Heure />;
-  else if (route === 'caisse-journal') view = <Journal />;
-  else if (route === 'caisse-cloture') view = <Cloture />;
-  else if (route.startsWith('caisse-encaisser-')) view = <Encaisser n={+parts[2]} />;
-  else if (route.startsWith('caisse-paye-')) view = <Paye n={+parts[2]} />;
-  else if (route === 'coiffeur') view = <Choix />;
-  else if (parts[0] === 'coiffeur' && parts[2] === 'prestation') view = <Prestation id={parts[1]} />;
-  else if (parts[0] === 'coiffeur') view = <MaFile id={parts[1]} />;
-  else if (route === 'patron') view = <Direct />;
-  else if (route === 'patron-comparer') view = <Comparer />;
+  if (route.startsWith('caisse')) view = <Caisse />;
+  else if (route === 'coiffeur') view = <ChoixCoiffeur />;
+  else if (parts[0] === 'coiffeur') view = <Coiffeur id={parts[1]} />;
+  else if (route.startsWith('patron')) view = <Patron />;
+  else if (parts[0] === 'ticket') view = <Ticket n={+parts[1]} />;
   else view = <Accueil />;
   const off = net.status === 'offline' && route !== 'accueil';
   return (
-    <div className="phone" key={route}>
-      {off && <div className="offbar" role="status">Hors ligne. Continuez : {net.pending ? `${net.pending} action${net.pending > 1 ? 's partiront' : ' partira'} au retour du réseau.` : 'tout sera envoyé au retour du réseau.'}</div>}
+    <div key={route.split('-')[0]}>
+      {off && <div className="offbar" role="status">Hors ligne. Continue : {net.pending ? `${net.pending} action${net.pending > 1 ? 's partiront' : ' partira'} au retour du réseau.` : 'tout sera envoyé au retour du réseau.'}</div>}
       {view}
     </div>
   );
