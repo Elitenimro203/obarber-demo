@@ -51,7 +51,7 @@ export function CatalogList({ sel, onPick, fam, setFam, compact, right, grid }) 
 
 // Page du client : la carte du salon, ouverte par le QR de l'entrée. Il choisit et prend son ticket.
 export default function Carte() {
-  const { state, dispatch, now, go, sync, mode } = useStore();
+  const { state, dispatch, now, go, sync, mode, ready } = useStore();
   const [busy, setBusy] = useState(false);
   const [toastNode, toast] = useToast();
   const [fam, setFam] = useState('coupes');
@@ -82,6 +82,7 @@ export default function Carte() {
     toast(`Ticket Nº ${N}`, `passage vers ${clock(at)}`);
     setTimeout(() => { location.hash = mode === 'demo' ? 'ticket-' + N : LINKS.ticket({ n: N, lid }); }, 600);
   };
+  if (mode !== 'demo' && !ready) return <div className="pg-carte"><main className="app"><header className="top"><div className="logo">O’ BARBER</div><div className="hi"><small>Le salon</small><b>La carte</b></div></header><div className="empty" style={{ marginTop: 20 }}>Chargement de la carte…</div></main></div>;
   return (
     <div className="pg-carte">
       <main className="app">
