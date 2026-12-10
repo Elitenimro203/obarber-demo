@@ -137,6 +137,19 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 .toast.on{transform:translate(-50%,0)}
 .toast .ck{width:34px;height:34px;border-radius:50%;background:var(--green);display:grid;place-items:center}
 .toast b{display:block;font-size:14px}.toast span{font-size:12px;color:#555}
+
+/* Clôture de caisse */
+.cl{background:var(--card);border-radius:20px;padding:4px 14px;margin-top:14px}
+.cl .ln{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.cl .ln:last-child{border:0}.cl .ln b{margin-left:auto;font-weight:700}
+.cl .lg{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:10px;font-weight:800;color:#111;flex:none}
+.count{display:flex;align-items:center;gap:10px;margin-top:10px;background:var(--card);border:2px solid var(--acc);border-radius:20px;padding:10px 14px}
+.count input{flex:1;min-width:0;background:none;border:0;color:var(--ink);font:800 30px "Plus Jakarta Sans";letter-spacing:-.03em;outline:none}
+.count span{color:var(--mute);font-weight:600}
+.gap{margin-top:12px;border-radius:16px;padding:12px 14px;font-weight:700;display:flex;justify-content:space-between;font-size:14px;transition:all .25s}
+.gap.ok{background:rgba(95,208,142,.14);color:var(--green)}.gap.ko{background:rgba(217,58,38,.16);color:var(--accT)}.gap.wait{background:var(--card);color:var(--mute)}
+.ctrl{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--mute)}
+.ctrl i{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head>
 <body>
@@ -182,7 +195,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stro
  <button class="on press" aria-label="Caisse"><svg class="i"><use href="#home"/></svg></button>
  <button class="press" aria-label="File"><svg class="i"><use href="#list"/></svg></button>
  <button class="plus press" id="newBtn" aria-label="Nouveau client"><svg class="i"><use href="#plus"/></svg></button>
- <button class="press" aria-label="Recette"><svg class="i"><use href="#chart"/></svg></button>
+ <button class="press" id="closeBtn" aria-label="Clôture de caisse"><svg class="i"><use href="#chart"/></svg></button>
  <button class="press" aria-label="Profil"><svg class="i"><use href="#user"/></svg></button>
 </nav>
 
@@ -199,6 +212,16 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stro
  <div class="lab">Prestation</div><div class="svc" id="svcGrid"></div>
  <div class="lab">Coiffeur</div><div class="pick" id="barGrid"></div>
  <button class="cta press" id="newGo" disabled>Choisir une prestation</button>
+</section>
+<section class="sheet" id="closeSheet">
+ <div class="grab"></div><h3>Clôture de caisse</h3><div class="sub" id="clSub">Mercredi · M'Badon · 24 clients</div>
+ <div class="amt" id="clTot"></div><div class="lines">encaissés aujourd'hui</div>
+ <div class="cl" id="clLines"></div>
+ <div class="lab">Espèces comptées dans la caisse (fond de 10 000 F compris)</div>
+ <label class="count"><input id="clCount" inputmode="numeric" placeholder="0" autocomplete="off"><span>F</span></label>
+ <div class="gap wait" id="clGap"><span>Compte les billets et la monnaie</span><span></span></div>
+ <div class="ctrl"><i></i><span id="clCtrl">Toutes les coupes terminées ont un encaissement</span></div>
+ <button class="cta press" id="clGo" disabled>Clôturer et envoyer au patron</button>
 </section>
 <div class="toast" id="toast"><div class="ck"><svg class="i" style="stroke:#0B1A12;stroke-width:3"><use href="#check"/></svg></div><div><b id="tT"></b><span id="tS"></span></div></div>
 
@@ -284,5 +307,24 @@ render();
 // Pour la planche de présentation : #pay ou #new ouvrent directement une feuille.
 if(location.hash==='#pay')setTimeout(()=>{openPay(11);document.querySelector('[data-m="wave"]').click()},300);
 if(location.hash==='#new')setTimeout(()=>{openNew();document.querySelector('[data-s="degrade"]').click();document.querySelector('[data-b="ya"]').click()},300);
+
+// Clôture : recette du jour (fictive avant 15 h 20) + encaissements de la démo.
+const DAY={cash:24500,wave:21000,om:9000,mtn:4000},FOND=10000;let dayN=22;
+const _payGo=$('payGo').onclick;$('payGo').onclick=()=>{const n=+$('payGo').dataset.n;const x=S.pay.find(p=>p.n===n);if(x&&meth){DAY[meth]+=sum(x);dayN++}_payGo()};
+function openClose(){const tot=Object.values(DAY).reduce((a,b)=>a+b,0);
+ $('clSub').textContent=`Mercredi · M'Badon · ${dayN} clients encaissés`;$('clTot').innerHTML=fmt(tot)+'<small> FCFA</small>';
+ $('clLines').innerHTML=METH.map(m=>`<div class="ln"><span class="lg" style="background:${m[2]}">${m[3]}</span>${m[1]}<b>${fmt(DAY[m[0]])} F</b></div>`).join('');
+ const unpaid=S.pay.length;$('clCtrl').textContent=unpaid?`${unpaid} coupe${unpaid>1?'s':''} terminée${unpaid>1?'s':''} pas encore encaissée${unpaid>1?'s':''}`:'Toutes les coupes terminées ont un encaissement';
+ document.querySelector('.ctrl i').style.background=unpaid?'var(--acc)':'var(--green)';
+ $('clCount').value='';chk();open('closeSheet')}
+function chk(){const v=+($('clCount').value.replace(/\D/g,''))||0,exp=DAY.cash+FOND,g=$('clGap'),go=$('clGo');
+ if(!v){g.className='gap wait';g.innerHTML=`<span>Attendu : ${fmt(exp)} F</span><span></span>`;go.disabled=true;return}
+ $('clCount').value=fmt(v);const d=v-exp;go.disabled=false;
+ if(d===0){g.className='gap ok';g.innerHTML='<span>Caisse juste</span><span>0 F</span>'}
+ else{g.className='gap ko';g.innerHTML=`<span>${d<0?'Il manque':'Il y a en trop'}</span><span>${d>0?'+':''}${fmt(d)} F</span>`}}
+$('clCount').addEventListener('input',chk);
+$('closeBtn').onclick=openClose;
+$('clGo').onclick=()=>{const v=+($('clCount').value.replace(/\D/g,''))||0,d=v-(DAY.cash+FOND);close();toast('Caisse clôturée',d===0?'Récapitulatif envoyé au patron':`Écart de ${fmt(d)} F signalé au patron`)};
+if(location.hash==='#close')setTimeout(()=>{openClose();$('clCount').value='34000';chk()},300);
 </script>
 </body></html>

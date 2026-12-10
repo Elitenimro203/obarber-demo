@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0F0F10">
+<title>O' Barber · Ton ticket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v4-base.css">
+<style>
+/* Ticket client v4 : page web ouverte par QR ou lien WhatsApp, sans installation ni compte. */
+.app{padding-bottom:40px}
+.hero{height:210px;margin-top:14px}
+.hero .tx{bottom:16px}
+.tk{position:relative;margin:-70px 10px 0;z-index:4;background:#18181A;border:1px solid rgba(255,255,255,.08);border-radius:28px;padding:20px 20px 18px;box-shadow:0 24px 50px rgba(0,0,0,.5)}
+.tk::before,.tk::after{content:"";position:absolute;top:118px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
+.tk::before{left:-12px}.tk::after{right:-12px}
+.tk .row{display:flex;justify-content:space-between;align-items:flex-start}
+.tk small{display:block;color:var(--mute);font-size:12px;font-weight:600}
+.no{font-family:"Bebas Neue";font-size:92px;line-height:.85;letter-spacing:.01em;margin-top:6px}
+.no em{font-style:normal;color:var(--accT);font-size:46px;margin-right:4px}
+.ring{position:relative;width:96px;height:96px;flex:none}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6}.ring .bg{stroke:#2A2A2E}.ring .fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset 1s var(--ease)}
+.ring .in{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring b{display:block;font-size:30px;font-weight:800;line-height:1}.ring span{font-size:11px;color:var(--mute)}
+.cut{border-top:2px dashed #2A2A2E;margin:22px -20px 16px}
+.eta{display:flex;align-items:baseline;gap:10px}
+.eta b{font-size:34px;font-weight:800;letter-spacing:-.03em}
+.eta span{color:var(--mute);font-size:14px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.meta .chip{background:var(--card2)}
+.meta .chip img{width:20px;height:20px;border-radius:50%;object-fit:cover;filter:grayscale(1);margin-left:-5px}
+.steps{display:flex;gap:6px;margin-top:22px}
+.steps div{flex:1}
+.steps i{display:block;height:5px;border-radius:3px;background:#2A2A2E;transition:background .5s}
+.steps div.on i{background:var(--acc)}
+.steps span{display:block;font-size:11px;color:var(--mute);margin-top:6px;font-weight:600}
+.steps div.on span{color:var(--ink)}
+.turn{display:none;margin-top:16px;border-radius:24px;background:var(--acc);color:#fff;padding:18px;text-align:center;animation:pop .6s var(--spring)}
+.turn b{display:block;font-size:22px;font-weight:800}.turn span{font-size:14px;opacity:.9}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+body.myturn .turn{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.notify{display:flex;align-items:center;gap:12px}
+.notify .ic{width:46px;height:46px;border-radius:15px;background:#1FAF5A;display:grid;place-items:center;flex:none;color:#fff}
+.notify .t{flex:1}.notify b{display:block;font-weight:700}.notify span{font-size:13px;color:var(--mute)}
+.sw{width:52px;height:32px;border-radius:16px;background:#2A2A2E;position:relative;flex:none;transition:background .25s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .3s var(--spring)}
+.sw.on{background:var(--acc)}.sw.on::after{transform:translateX(20px)}
+.legal{font-size:12px;color:var(--dim);margin-top:12px;line-height:1.5}
+.price{display:flex;justify-content:space-between;padding:12px 2px;border-bottom:1px solid var(--line)}
+.price:last-child{border:0}.price b{font-weight:700}
+.salon{display:flex;gap:8px;margin-top:10px}
+.salon .btn{flex:1;height:50px;font-size:14px}
+.foot{text-align:center;color:var(--dim);font-size:12px;margin-top:24px}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></symbol>
+ <symbol id="clipper" viewBox="0 0 24 24"><path d="M8 3h8v3H8zM7 6h10l-1 13a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2zM10 10v6M14 10v6"/></symbol>
+ <symbol id="beard" viewBox="0 0 24 24"><path d="M4 7c0 7 3 13 8 13s8-6 8-13M4 7c2 3 5 4 8 4s6-1 8-4M9 15c1 .7 2 1 3 1s2-.3 3-1"/></symbol>
+ <symbol id="combo" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20"/><path d="M16 9c0 2 1.5 4 3.5 4"/></symbol>
+ <symbol id="kid" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21c.8-4 3.6-6 7-6s6.2 2 7 6"/><path d="M10.5 8.5h.01M13.5 8.5h.01"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+ <symbol id="chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+ <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+ <symbol id="bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></symbol>
+ <symbol id="chair" viewBox="0 0 24 24"><path d="M7 11V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6M5 11h14v4H5zM8 15v6M16 15v6"/></symbol>
+ <symbol id="phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol></svg>
+<main class="app">
+ <header class="top">
+  <div class="logo">O’ BARBER</div>
+  <div class="hi"><small>M'Badon · espace hommes</small><b>Ton ticket</b></div>
+ </header>
+
+ <section class="hero swap"><img src="https://images.unsplash.com/photo-1512864084360-7c0c4d0a0845?w=900&q=80&auto=format&fit=crop" alt="">
+  <div class="tx" style="bottom:84px"><span class="chip"><span class="live" style="display:inline-flex;align-items:center;gap:6px"><i style="width:7px;height:7px;border-radius:50%;background:var(--green)"></i> Mis à jour en direct</span></span></div>
+ </section>
+
+ <section class="tk">
+  <div class="row">
+   <div><small>Ton numéro</small><div class="no"><em>Nº</em>17</div></div>
+   <div class="ring"><svg viewBox="0 0 96 96"><circle class="bg" cx="48" cy="48" r="42"/><circle class="fg" id="arc" cx="48" cy="48" r="42"/></svg><div class="in"><div><b id="ahead">2</b><span id="aheadL">avant toi</span></div></div></div>
+  </div>
+  <div class="cut"></div>
+  <small>Passage estimé</small>
+  <div class="eta"><b id="eta">vers 15 h 47</b><span id="in">dans 27 min</span></div>
+  <div class="meta"></div>
+  <div class="steps" id="steps"><div class="on"><i></i><span>Dans la file</span></div><div><i></i><span>Bientôt</span></div><div><i></i><span>Au fauteuil</span></div><div><i></i><span>Terminé</span></div></div>
+  <div class="turn"><b>C'est ton tour</b><span>Présente-toi à l'accueil, Serge t'attend.</span></div>
+ </section>
+
+ <div class="sec"><h2>Tu peux sortir</h2><span>on te prévient</span></div>
+ <section class="card">
+  <div class="notify"><div class="ic"><svg class="i"><use href="#phone"/></svg></div><div class="t"><b>Me prévenir sur WhatsApp</b><span>Un message quand il reste 2 clients avant toi</span></div><button class="sw press" id="sw" aria-label="Me prévenir sur WhatsApp"></button></div>
+  <div class="legal" id="legal">Ton numéro sert seulement à te prévenir aujourd'hui. Il est effacé ce soir, sauf si tu acceptes la fidélité à la caisse.</div>
+ </section>
+
+ <div class="sec"><h2>Les prix</h2><span>affichés au salon</span></div>
+ <section class="card" style="padding:4px 16px">
+  <div class="price"><span>Coupe homme</span><b>2 000 F</b></div>
+  <div class="price"><span>Coupe enfant</span><b>1 000 F</b></div>
+  <div class="price"><span>Barbe</span><b>1 000 F</b></div>
+  <div class="price"><span>Coupe + barbe</span><b>3 000 F</b></div>
+ </section>
+ <div class="salon"><button class="btn ghost press"><svg class="i"><use href="#phone"/></svg> Appeler</button><button class="btn ghost press"><svg class="i"><use href="#pin"/></svg> Itinéraire</button></div>
+ <div class="foot">Pas d'appli à installer · ce ticket expire ce soir<br>Espèces, Wave, Orange Money et MTN acceptés</div>
+</main>
+<div class="toast" id="toast"><div class="ck"><svg class="i" style="stroke:#0B1A12;stroke-width:3"><use href="#check"/></svg></div><div><b id="tT"></b><span id="tS"></span></div></div>
+
+<script>
+// Données fictives. Prix Hommes 2 000 / Enfants 1 000 : affiche du salon ; les autres sont des hypothèses.
+const $=id=>document.getElementById(id);const buzz=(p=12)=>navigator.vibrate&&navigator.vibrate(p);
+const hh=m=>{m=Math.round(m);return `${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`};
+const U=(id,w=200)=>`https://images.unsplash.com/photo-${id}?w=${w}&q=80&auto=format&fit=crop`;
+document.querySelector('.meta').innerHTML=`<span class="chip"><svg class="i" style="width:14px;height:14px"><use href="#beard"/></svg> Barbe</span><span class="chip"><img src="${U('1630541641285-dc0e4a454846')}" alt=""> avec Serge</span><span class="chip">1 000 F</span>`;
+const C=2*Math.PI*42;$('arc').setAttribute('stroke-dasharray',C);
+const T0=15*60+20,start=Date.now(),SPEED=12;const now=()=>T0+(Date.now()-start)/1000*SPEED/60;
+// Avant lui : Nº 15 chez Serge (fin 15 h 32), puis un client à 15 h 32-15 h 47. Il passe à 15 h 47.
+const marks=[{at:T0+12,ahead:1},{at:T0+27,ahead:0}];let ahead=2,eta=T0+27,stage=0,told=false,sw=false;
+function render(){const t=now();ahead=2;marks.forEach(m=>{if(t>=m.at)ahead=m.ahead});
+ const left=Math.max(0,Math.ceil(eta-t));
+ $('ahead').textContent=ahead;$('aheadL').textContent=ahead===0?'c\'est toi':ahead===1?'avant toi':'avant toi';
+ $('arc').setAttribute('stroke-dashoffset',C*(ahead/3));
+ $('eta').textContent=ahead===0?'maintenant':'vers '+hh(eta);$('in').textContent=ahead===0?'':'dans '+left+' min';
+ const st=ahead===0?2:ahead===1?1:0;
+ $('steps').querySelectorAll('div').forEach((d,i)=>d.classList.toggle('on',i<=st));
+ if(st!==stage){stage=st;if(st===1)toast(sw?'Message WhatsApp envoyé':'Plus qu\'un client avant toi','Rapproche-toi du salon');if(st===2){document.body.classList.add('myturn');buzz([30,80,30,80,30])}}
+}
+$('sw').onclick=()=>{sw=!sw;$('sw').classList.toggle('on',sw);buzz();if(sw)toast('C\'est noté','On te prévient sur WhatsApp')};
+let tt;function toast(a,b){$('tT').textContent=a;$('tS').textContent=b;$('toast').classList.add('on');buzz(18);clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2600)}
+if(new URLSearchParams(location.search).has('f'))document.body.classList.add('framed');
+if(location.hash==='#turn')marks.forEach(m=>m.at=T0-1);
+setInterval(render,1000);render();
+</script>
+</body></html>
