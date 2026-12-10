@@ -9,8 +9,8 @@
 /* Caisse O' Barber v4. Tirée du tableau Pinterest « Uxui » de l'utilisateur :
    photo en héros avec texte posé dessus (Noir & Blade, Glowra), portraits ronds des coiffeurs (Barber App UI Kit),
    puces de prestations à icônes, cartes arrondies, une seule couleur d'accent, barre de navigation flottante.
-   Accent = jaune de l'affiche réelle d'O'Barber. Photos : Unsplash (licence libre), en attendant celles du salon. */
-:root{--bg:#0F0F10;--card:#19191B;--card2:#222225;--line:rgba(255,255,255,.06);--ink:#F7F6F3;--mute:#9B9BA1;--dim:#5F5F66;--acc:#F4E21C;--accInk:#111;--green:#5FD08E;--r:24px;
+   Accent = rouge des capes O'Barber (noir/blanc du logo + rouge cape). Photos : Unsplash (licence libre), en attendant celles du salon. */
+:root{--bg:#0F0F10;--card:#19191B;--card2:#222225;--line:rgba(255,255,255,.06);--ink:#F7F6F3;--mute:#9B9BA1;--dim:#5F5F66;--acc:#D93A26;--accInk:#fff;--accT:#FF6B4F;--green:#5FD08E;--r:24px;
  --ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.45,.5,1)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg);overscroll-behavior:none;scrollbar-width:none}
@@ -42,7 +42,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 .chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:14px;background:rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:12px;font-weight:600}
 .chip.acc{background:var(--acc);color:var(--accInk)}
 .hero h1{font-size:31px;line-height:1.08;font-weight:800;letter-spacing:-.025em;margin-top:10px}
-.hero h1 span{color:var(--acc)}
+.hero h1 span{color:var(--accT)}
 .hero .sub{color:#D9D9DD;font-size:14px;margin-top:6px}
 .float{position:absolute;top:14px;right:14px;z-index:3;background:rgba(15,15,16,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:10px 12px;display:flex;align-items:center;gap:10px}
 .stack{display:flex}.stack img,.stack i{width:26px;height:26px;border-radius:50%;object-fit:cover;border:2px solid #1a1a1b;margin-left:-8px}.stack img:first-child{margin-left:0}
@@ -75,7 +75,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 /* À encaisser */
 .pay{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:8px;transition:all .4s var(--ease)}
 .pay.out{opacity:0;transform:translateX(40px)}
-.pay .ic{width:48px;height:48px;border-radius:16px;background:var(--card2);display:grid;place-items:center;color:var(--acc);flex:none}
+.pay .ic{width:48px;height:48px;border-radius:16px;background:var(--card2);display:grid;place-items:center;color:var(--accT);flex:none}
 .pay .t{flex:1;min-width:0}
 .pay .t b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pay .t span{font-size:13px;color:var(--mute)}
@@ -94,7 +94,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 .nav button{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--mute);position:relative}
 .nav button.on{color:var(--ink)}
 .nav button.on::after{content:"";position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:var(--acc)}
-.nav .plus{width:60px;height:60px;background:var(--acc);color:var(--accInk);box-shadow:0 8px 24px rgba(244,226,28,.35)}
+.nav .plus{width:60px;height:60px;background:var(--acc);color:var(--accInk);box-shadow:0 8px 24px rgba(217,58,38,.45)}
 .nav .plus svg{width:26px;height:26px;stroke-width:2.4}
 
 /* Feuilles */
@@ -118,7 +118,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 .sv .ic{width:44px;height:44px;border-radius:50%;background:var(--card2);display:grid;place-items:center;margin:0 auto 8px;transition:all .2s}
 .sv b{display:block;font-size:13px;font-weight:700;line-height:1.2}
 .sv span{font-size:12px;color:var(--mute)}
-.sv.sel{border-color:var(--acc)}.sv.sel .ic{background:var(--acc);color:var(--accInk)}
+.sv.sel{border-color:var(--accT)}.sv.sel .ic{background:var(--acc);color:var(--accInk)}
 .pick{display:flex;gap:12px;overflow-x:auto;margin:0 -18px;padding:2px 18px;scrollbar-width:none}
 .pk{flex:none;text-align:center;width:72px}
 .pk .ph{width:64px;height:64px;border-radius:50%;margin:0 auto;border:2.5px solid transparent;padding:2px;transition:all .2s}
@@ -126,11 +126,11 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 .pk .ph img,.pk .ph i{width:100%;height:100%;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--card2);font-style:normal}
 .pk b{display:block;font-size:13px;margin-top:6px;font-weight:600}
 .pk span{font-size:11px;color:var(--mute)}
-.pk.sel .ph{border-color:var(--acc)}
+.pk.sel .ph{border-color:var(--accT)}
 .meth{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .m{height:60px;border-radius:18px;background:var(--card);border:2px solid transparent;display:flex;align-items:center;gap:10px;padding:0 14px;font-weight:600;transition:all .2s}
 .m .lg{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}
-.m.sel{border-color:var(--acc)}
+.m.sel{border-color:var(--accT)}
 .cta{margin-top:20px;width:100%;height:60px;border-radius:30px;background:var(--acc);color:var(--accInk);font-weight:800;font-size:16px;transition:opacity .2s,transform .2s}
 .cta:disabled{opacity:.3}
 .toast{position:fixed;left:50%;top:max(18px,env(safe-area-inset-top));transform:translate(-50%,-140%);background:var(--ink);color:#0F0F10;border-radius:22px;padding:10px 16px 10px 10px;display:flex;align-items:center;gap:10px;z-index:30;transition:transform .5s var(--spring);box-shadow:0 14px 40px rgba(0,0,0,.45);white-space:nowrap}
@@ -195,7 +195,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stro
  <button class="cta press" id="payGo" disabled>Choisir le moyen de paiement</button>
 </section>
 <section class="sheet" id="newSheet">
- <div class="grab"></div><h3>Nouveau client <span style="color:var(--acc)" id="newNo"></span></h3><div class="sub">La prestation, puis le coiffeur. C'est tout.</div>
+ <div class="grab"></div><h3>Nouveau client <span style="color:var(--accT)" id="newNo"></span></h3><div class="sub">La prestation, puis le coiffeur. C'est tout.</div>
  <div class="lab">Prestation</div><div class="svc" id="svcGrid"></div>
  <div class="lab">Coiffeur</div><div class="pick" id="barGrid"></div>
  <button class="cta press" id="newGo" disabled>Choisir une prestation</button>
@@ -259,7 +259,7 @@ function seat(){const nx=plan()[0];if(!nx||S.chair[nx.b])return;S.wait=S.wait.fi
 $('seat').onclick=seat;
 function openPay(n){const x=S.pay.find(p=>p.n==n);if(!x)return;meth=null;const b=B(x.b);
  $('paySub').textContent=`Nº ${x.n} · ${x.name||'Client de passage'}`;
- $('payWho').innerHTML=`<img src="${b.img}" alt=""><div class="t"><b>${b.name}</b><span>${x.items.map(i=>i[0]).join(' + ')}</span></div>${ic(x.svc,'color:var(--acc)')}`;
+ $('payWho').innerHTML=`<img src="${b.img}" alt=""><div class="t"><b>${b.name}</b><span>${x.items.map(i=>i[0]).join(' + ')}</span></div>${ic(x.svc,'color:var(--accT)')}`;
  $('payAmt').innerHTML=fmt(sum(x))+'<small> FCFA</small>';$('payLines').textContent=x.items.map(i=>i[0]+' '+fmt(i[1])).join(' · ');
  $('methods').innerHTML=METH.map(m=>`<button class="m press" data-m="${m[0]}"><span class="lg" style="background:${m[2]};color:#111">${m[3]}</span>${m[1]}</button>`).join('');
  $('payGo').disabled=true;$('payGo').textContent='Choisir le moyen de paiement';$('payGo').dataset.n=x.n;open('paySheet')}

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0F0F10">
+<title>O' Barber · Coiffeur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v4-base.css">
+<style>
+/* Coiffeur v4 : un écran = « Mon client », remplace le registre papier. */
+.me{width:44px;height:44px;border-radius:50%;object-fit:cover;filter:grayscale(1) contrast(1.08);border:2px solid var(--acc)}
+.avail{height:34px;padding:0 12px;border-radius:17px;background:rgba(95,208,142,.14);color:var(--green);font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px}
+.avail i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.avail.off{background:var(--card);color:var(--mute)}
+.hero{height:390px}
+.timer{position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:3;width:150px;height:150px}
+.timer svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.timer circle{fill:none;stroke-width:6}
+.timer .bg{stroke:rgba(255,255,255,.14)}.timer .fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.timer .in{position:absolute;inset:14px;border-radius:50%;background:rgba(15,15,16,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:grid;place-items:center;text-align:center}
+.timer b{display:block;font-size:40px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.timer small{font-size:12px;color:#CFCFD4}
+.hero.idle .timer .fg{stroke:var(--green)}
+.cta.big{height:64px;font-size:17px;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px}
+.cta.big svg{stroke-width:2.4}
+.cta.white{background:var(--ink);color:#0F0F10}
+.next{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.next .no{width:54px;height:54px;border-radius:18px;background:var(--card2);display:grid;place-items:center;font-family:"Bebas Neue";font-size:28px;color:var(--accT);flex:none}
+.next .t{flex:1}.next b{display:block;font-weight:700}.next span{font-size:13px;color:var(--mute)}
+.next .h{text-align:right;font-weight:800}.next .h span{display:block;font-weight:500;font-size:12px}
+.day{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
+.kpi b{display:block;font-size:28px;font-weight:800;letter-spacing:-.03em}
+.kpi span{font-size:12px;color:var(--mute)}
+.kpi.acc{background:var(--acc);color:var(--accInk);border:0}.kpi.acc span{color:rgba(255,255,255,.8)}
+.reg .r{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.reg .r:last-child{border:0}
+.reg .r.new{animation:in .6s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(-10px);background:rgba(217,58,38,.10)}}
+.reg .tm{width:52px;font-weight:700;font-size:14px}
+.reg .ic{width:38px;height:38px;border-radius:12px;background:var(--card2);display:grid;place-items:center;color:var(--accT);flex:none}
+.reg .t{flex:1}.reg .t b{display:block;font-weight:600;font-size:14px}.reg .t span{font-size:12px;color:var(--mute)}
+.reg .ok{font-size:12px;font-weight:700;color:var(--green)}
+.reg .wt{font-size:12px;font-weight:700;color:var(--accT)}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></symbol>
+ <symbol id="clipper" viewBox="0 0 24 24"><path d="M8 3h8v3H8zM7 6h10l-1 13a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2zM10 10v6M14 10v6"/></symbol>
+ <symbol id="beard" viewBox="0 0 24 24"><path d="M4 7c0 7 3 13 8 13s8-6 8-13M4 7c2 3 5 4 8 4s6-1 8-4M9 15c1 .7 2 1 3 1s2-.3 3-1"/></symbol>
+ <symbol id="combo" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20"/><path d="M16 9c0 2 1.5 4 3.5 4"/></symbol>
+ <symbol id="kid" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21c.8-4 3.6-6 7-6s6.2 2 7 6"/><path d="M10.5 8.5h.01M13.5 8.5h.01"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+ <symbol id="chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+ <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+ <symbol id="bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></symbol>
+ <symbol id="chair" viewBox="0 0 24 24"><path d="M7 11V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6M5 11h14v4H5zM8 15v6M16 15v6"/></symbol>
+ <symbol id="phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol></svg>
+<main class="app">
+ <header class="top">
+  <img class="me" id="meImg" alt="">
+  <div class="hi"><small>Fauteuil 2 · M'Badon</small><b>Yao</b></div>
+  <button class="avail press" id="avail"><i></i>Disponible</button>
+ </header>
+
+ <section class="hero" id="hero">
+  <img id="heroImg" src="" alt="">
+  <div class="timer"><svg viewBox="0 0 150 150"><circle class="bg" cx="75" cy="75" r="68"/><circle class="fg" id="arc" cx="75" cy="75" r="68"/></svg><div class="in"><div><b id="tmin">12</b><small id="tlab">min restantes</small></div></div></div>
+  <div class="tx"><span class="chip acc" id="hChip"></span> <span class="chip" id="hChip2"></span><h1 id="hTitle"></h1><div class="sub" id="hSub"></div></div>
+ </section>
+ <button class="cta big press" id="main"></button>
+
+ <div class="sec"><h2>Ensuite pour toi</h2><span id="nextSub"></span></div>
+ <section id="next"></section>
+
+ <div class="sec"><h2>Ma journée</h2><span>mercredi</span></div>
+ <section class="day"><div class="kpi acc"><b id="dCli">6</b><span>clients faits</span></div><div class="kpi"><b id="dMin">3 h 10</b><span>au fauteuil</span></div></section>
+
+ <div class="sec"><h2>Mon registre</h2><span>remplace le cahier</span></div>
+ <section class="reg" id="reg"></section>
+</main>
+
+<nav class="nav">
+ <button class="on press" aria-label="Mon client"><svg class="i"><use href="#chair"/></svg></button>
+ <button class="press" aria-label="Registre"><svg class="i"><use href="#list"/></svg></button>
+ <button class="plus press" id="plusBtn" aria-label="Client direct au fauteuil"><svg class="i"><use href="#plus"/></svg></button>
+ <button class="press" aria-label="Ma semaine"><svg class="i"><use href="#chart"/></svg></button>
+ <button class="press" aria-label="Profil"><svg class="i"><use href="#user"/></svg></button>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="doneSheet">
+ <div class="grab"></div><h3>Terminé <span style="color:var(--accT)" id="dNo"></span></h3><div class="sub">Vérifie la prestation, la caisse reçoit le reste.</div>
+ <div class="lab">Prestation faite</div><div class="svc" id="svcGrid"></div>
+ <div class="amt" id="dAmt"></div><div class="lines" id="dLines">à encaisser</div>
+ <button class="cta press" id="doneGo">Envoyer à la caisse</button>
+</section>
+<div class="toast" id="toast"><div class="ck"><svg class="i" style="stroke:#0B1A12;stroke-width:3"><use href="#check"/></svg></div><div><b id="tT"></b><span id="tS"></span></div></div>
+
+<script>
+// Données fictives. Le coiffeur ne voit pas d'argent par défaut (payés en fin de mois) : seulement ses clients.
+const U=(id,w=400)=>`https://images.unsplash.com/photo-${id}?w=${w}&q=80&auto=format&fit=crop`;
+const SCENE=[U('1653758265969-b048bb0b328a',900),U('1567894340315-735d7c361db0',900),U('1686671805337-7d8aa64b965f',900),U('1512864084360-7c0c4d0a0845',900),U('1699641975121-5c3f55a553e5',900)];
+const SV={coupe:['Coupe homme',2000,30,'scissors'],cb:['Coupe + barbe',3000,40,'combo'],degrade:['Dégradé',2500,35,'clipper'],barbe:['Barbe',1000,20,'beard'],enfant:['Coupe enfant',1000,20,'kid']};
+const T0=15*60+20,start=Date.now(),SPEED=12;const now=()=>T0+(Date.now()-start)/1000*SPEED/60;
+const fmt=n=>n.toLocaleString('fr-FR').replace(/ | /g,' ');
+const hh=m=>{m=Math.round(m);return `${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`};
+const $=id=>document.getElementById(id);const buzz=(p=12)=>navigator.vibrate&&navigator.vibrate(p);
+const ic=(k,s='')=>`<svg class="i" style="${s}"><use href="#${k}"/></svg>`;
+$('meImg').src=U('1744636574936-9b3de5c85d0d',200);
+const S={cur:{n:14,name:'',svc:'degrade',start:T0-23},queue:[{n:17,name:'Arnaud',svc:'barbe',pref:true},{n:19,name:'',svc:'coupe'}],
+ reg:[{n:12,svc:'degrade',t:T0-36,sent:true},{n:8,svc:'coupe',t:T0-95,sent:true},{n:6,svc:'cb',t:T0-140,sent:true},{n:4,svc:'enfant',t:T0-175,sent:true},{n:2,svc:'coupe',t:T0-230,sent:true},{n:1,svc:'barbe',t:T0-262,sent:true}],
+ mins:190,avail:true};
+let shown=-1,pick=null,ns=-1;
+const C=2*Math.PI*68;$('arc').setAttribute('stroke-dasharray',C);
+function render(){const t=now(),c=S.cur,h=$('hero');
+ const key=c?c.n:0;if(key!==shown){shown=key;$('heroImg').src=SCENE[key%SCENE.length];h.classList.remove('swap');void h.offsetWidth;h.classList.add('swap')}
+ if(c&&c.start!==null){const d=SV[c.svc][2],left=c.start+d-t,pc=Math.min(1,(t-c.start)/d);h.classList.remove('idle');
+  $('arc').setAttribute('stroke-dashoffset',C*(1-pc));$('tmin').textContent=left>0?Math.ceil(left):'+'+Math.floor(-left);$('tlab').textContent=left>0?'min restantes':'min de plus';
+  $('hChip').innerHTML=ic(SV[c.svc][3],'width:14px;height:14px')+' '+SV[c.svc][0];$('hChip2').textContent='depuis '+hh(c.start);
+  $('hTitle').innerHTML=`Nº ${c.n} au <span>fauteuil</span>`;$('hSub').textContent=(c.name||'Client de passage')+' · fin prévue vers '+hh(c.start+d);
+  $('main').className='cta big press';$('main').innerHTML=ic('check')+' Terminé';$('main').onclick=openDone}
+ else if(c){h.classList.add('idle');$('arc').setAttribute('stroke-dashoffset',0);$('tmin').textContent=c.n;$('tlab').textContent='appelle';
+  $('hChip').innerHTML=ic(SV[c.svc][3],'width:14px;height:14px')+' '+SV[c.svc][0];$('hChip2').textContent=c.pref?"t'a demandé":'premier libre';
+  $('hTitle').innerHTML=`Appelle le <span>Nº ${c.n}</span>`;$('hSub').textContent=(c.name||'Client de passage')+' · il attend à l\'accueil';
+  $('main').className='cta big white press';$('main').innerHTML=ic('scissors')+' Il est installé, je commence';$('main').onclick=begin}
+ else{h.classList.add('idle');$('arc').setAttribute('stroke-dashoffset',0);$('tmin').textContent='0';$('tlab').textContent='en attente';
+  $('hChip').textContent='Fauteuil libre';$('hChip2').textContent='';$('hTitle').innerHTML='Personne pour <span>toi</span>';$('hSub').textContent='La caisse t\'enverra le prochain client';$('main').className='cta big press';$('main').disabled=true;$('main').textContent='En attente d\'un client'}
+ const q=S.queue;$('nextSub').textContent=q.length?q.length+' en file':'';
+ $('next').innerHTML=q.length?`<div class="next"><div class="no">${q[0].n}</div><div class="t"><b>${q[0].name||'Client de passage'}</b><span>${SV[q[0].svc][0]} · ${q[0].pref?"t'a demandé":'premier libre'}</span></div><div class="h">${c&&c.start!==null?hh(c.start+SV[c.svc][2]):'Maintenant'}<span>${q.length>1?'puis Nº '+q[1].n:''}</span></div></div>`:'<div class="empty">Rien après pour le moment.</div>';
+ $('dCli').textContent=S.reg.length;$('dMin').textContent=hh(S.mins);
+ $('reg').innerHTML=S.reg.map((r,i)=>`<div class="r ${i===ns?'new':''}"><div class="tm">${hh(r.t)}</div><div class="ic">${ic(SV[r.svc][3])}</div><div class="t"><b>Nº ${r.n} · ${SV[r.svc][0]}</b><span>${SV[r.svc][2]} min</span></div>${r.paid===false?'<span class="wt">À la caisse</span>':'<span class="ok">Encaissé</span>'}</div>`).join('');ns=-1;
+}
+function begin(){S.cur.start=now();buzz([10,40,10]);toast(`Nº ${S.cur.n} commencé`,'La caisse et le patron le voient');render()}
+function openDone(){pick=S.cur.svc;$('dNo').textContent='· Nº '+S.cur.n;
+ $('svcGrid').innerHTML=Object.entries(SV).map(([k,v])=>`<button class="sv press ${k===pick?'sel':''}" data-s="${k}"><div class="ic">${ic(v[3])}</div><b>${v[0]}</b><span>${fmt(v[1])} F</span></button>`).join('');
+ upd();$('scrim').classList.add('on');$('doneSheet').classList.add('on');buzz()}
+function upd(){$('dAmt').innerHTML=fmt(SV[pick][1])+'<small> FCFA</small>';$('dLines').textContent=SV[pick][0]+' · à encaisser par la caisse'}
+$('svcGrid').onclick=e=>{const o=e.target.closest('.sv');if(!o)return;pick=o.dataset.s;$('svcGrid').querySelectorAll('.sv').forEach(b=>b.classList.toggle('sel',b===o));buzz();upd()};
+function close(){$('scrim').classList.remove('on');$('doneSheet').classList.remove('on')}
+$('scrim').onclick=close;
+$('doneGo').onclick=()=>{const c=S.cur;S.reg.unshift({n:c.n,svc:pick,t:now(),paid:false});S.mins+=Math.round(now()-c.start);ns=0;close();
+ toast(`Nº ${c.n} envoyé à la caisse`,`${SV[pick][0]} · ${fmt(SV[pick][1])} F`);
+ const nx=S.queue.shift();S.cur=nx?{...nx,start:null}:null;render();
+ setTimeout(()=>{const r=S.reg.find(x=>x.n===c.n);if(r){r.paid=true;render();toast(`Nº ${c.n} encaissé`,'par la caisse · Wave')}},6000)};
+$('avail').onclick=()=>{S.avail=!S.avail;$('avail').classList.toggle('off',!S.avail);$('avail').innerHTML=`<i></i>${S.avail?'Disponible':'En pause'}`;buzz();toast(S.avail?'Tu es disponible':'Pause enregistrée',S.avail?'La caisse peut t\'envoyer des clients':'La caisse ne t\'envoie plus de client')};
+$('plusBtn').onclick=()=>toast('Client direct au fauteuil','Choisis la prestation, il entre dans ton registre');
+document.querySelectorAll('.sheet').forEach(sh=>{let y0=null;sh.addEventListener('touchstart',e=>{if(sh.scrollTop<=0)y0=e.touches[0].clientY},{passive:true});
+ sh.addEventListener('touchmove',e=>{if(y0===null)return;const dy=e.touches[0].clientY-y0;if(dy>0){sh.style.transition='none';sh.style.transform=`translateY(${dy}px)`}},{passive:true});
+ sh.addEventListener('touchend',e=>{if(y0===null)return;const dy=e.changedTouches[0].clientY-y0;sh.style.transition='';sh.style.transform='';y0=null;if(dy>90)close()})});
+let tt;function toast(a,b){$('tT').textContent=a;$('tS').textContent=b;$('toast').classList.add('on');buzz(18);clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2400)}
+setInterval(render,1000);
+if(new URLSearchParams(location.search).has('f'))document.body.classList.add('framed');
+render();
+if(location.hash==='#done')setTimeout(()=>{openDone();$('svcGrid').querySelector('[data-s="cb"]').click()},300);
+if(location.hash==='#call')setTimeout(()=>{S.cur={...S.queue.shift(),start:null};render()},100);
+</script>
+</body></html>

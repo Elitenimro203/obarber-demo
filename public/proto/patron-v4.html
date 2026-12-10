@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0F0F10">
+<title>O' Barber · Patron</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v4-base.css">
+<style>
+/* Patron v4 : le salon en direct, sur le même système que la caisse v4. */
+.seg{display:flex;gap:6px;margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:4px}
+.seg button{flex:1;height:38px;border-radius:18px;font-size:13px;font-weight:700;color:var(--mute);transition:all .25s var(--ease)}
+.seg button.on{background:var(--ink);color:#0F0F10}
+.hero{height:280px}
+.live{display:inline-flex;align-items:center;gap:7px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(95,208,142,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(95,208,142,0)}100%{box-shadow:0 0 0 0 rgba(95,208,142,0)}}
+.big{font-size:52px;font-weight:800;letter-spacing:-.045em;line-height:1;margin-top:12px}
+.big small{font-size:20px;color:#D9D9DD;font-weight:600;letter-spacing:0}
+.big.bump{animation:bump .6s var(--spring)}
+@keyframes bump{40%{transform:scale(1.06);color:var(--accT)}}
+.trend{display:inline-flex;align-items:center;gap:4px;color:var(--accT);font-weight:700;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px}
+.kpi b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.kpi span{font-size:12px;color:var(--mute)}
+.bars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bar .t{background:var(--card2)}
+.bar .money{font-weight:800;font-size:15px;margin-top:6px}
+.bar .cnt{font-size:12px;color:var(--mute)}
+.mix{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.mixbar{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:3px}
+.mixbar span{transition:flex-grow .8s var(--ease)}
+.mixl{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:14px}
+.mixl div{display:flex;align-items:center;gap:8px;font-size:13px}
+.mixl i{width:10px;height:10px;border-radius:3px;flex:none}
+.mixl b{margin-left:auto;font-weight:700}
+.week{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 14px 12px}
+.wk{display:flex;align-items:flex-end;gap:8px;height:120px}
+.wk div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.wk em{display:block;width:100%;border-radius:10px;background:var(--card2);transition:height 1s var(--ease)}
+.wk div.pk em{background:#3A3A3F}.wk div.today em{background:var(--acc)}
+.wk span{font-size:11px;color:var(--mute);font-weight:600}
+.wk div.today span{color:var(--ink)}
+.wnote{font-size:13px;color:var(--mute);margin-top:12px}.wnote b{color:var(--ink)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sal{position:relative;border-radius:var(--r);overflow:hidden;height:170px;background:#222}
+.sal img{width:100%;height:100%;object-fit:cover;filter:grayscale(.3)}
+.sal::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.85))}
+.sal .tx{position:absolute;left:12px;right:12px;bottom:12px;z-index:2}
+.sal b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.sal small{display:block;font-size:12px;color:#CFCFD4}
+.sal .chip{height:24px;font-size:11px;margin-bottom:6px}
+.sal.me{outline:2px solid var(--acc);outline-offset:-2px}
+.feed .f{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);animation:in .5s var(--ease)}
+.feed .f:last-child{border:0}
+@keyframes in{from{opacity:0;transform:translateY(-8px)}}
+.feed .lg{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#111;flex:none}
+.feed .t{flex:1;min-width:0}.feed .t b{display:block;font-weight:600;font-size:14px}.feed .t span{font-size:12px;color:var(--mute)}
+.feed .a{font-weight:800}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></symbol>
+ <symbol id="clipper" viewBox="0 0 24 24"><path d="M8 3h8v3H8zM7 6h10l-1 13a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2zM10 10v6M14 10v6"/></symbol>
+ <symbol id="beard" viewBox="0 0 24 24"><path d="M4 7c0 7 3 13 8 13s8-6 8-13M4 7c2 3 5 4 8 4s6-1 8-4M9 15c1 .7 2 1 3 1s2-.3 3-1"/></symbol>
+ <symbol id="combo" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20"/><path d="M16 9c0 2 1.5 4 3.5 4"/></symbol>
+ <symbol id="kid" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21c.8-4 3.6-6 7-6s6.2 2 7 6"/><path d="M10.5 8.5h.01M13.5 8.5h.01"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+ <symbol id="chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+ <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+ <symbol id="bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></symbol>
+ <symbol id="chair" viewBox="0 0 24 24"><path d="M7 11V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6M5 11h14v4H5zM8 15v6M16 15v6"/></symbol>
+ <symbol id="phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol></svg>
+<main class="app">
+ <header class="top">
+  <div class="logo">O’ BARBER</div>
+  <div class="hi"><small>Bonsoir, patron</small><b id="clock">Mercredi, 15 h 20</b></div>
+  <button class="rb press" aria-label="Notifications"><svg class="i"><use href="#bell"/></svg><span class="n"></span></button>
+ </header>
+ <div class="seg" id="seg"><button class="on" data-s="mb">M'Badon</button><button data-s="rp">Riviera Palmeraie</button><button data-s="all">Les deux</button></div>
+
+ <section class="hero swap" id="hero">
+  <img id="heroImg" src="" alt="">
+  <div class="float"><div class="stack" id="stack"></div><div><b id="waitN">3</b><small>en attente</small></div></div>
+  <div class="tx">
+   <span class="chip"><span class="live"><i></i> En direct</span></span> <span class="chip acc" id="trend">+12 % vs mercredi dernier</span>
+   <div class="big" id="rec">0<small> F</small></div>
+   <div class="sub" id="recSub">encaissés aujourd'hui · <span id="cliN"></span> clients</div>
+  </div>
+ </section>
+ <div class="kpis">
+  <div class="kpi"><b id="kAtt">9 min</b><span>attente moyenne</span></div>
+  <div class="kpi"><b id="kPan">2 640 F</b><span>panier moyen</span></div>
+  <div class="kpi"><b id="kOcc">3/3</b><span>fauteuils pris</span></div>
+ </div>
+
+ <div class="sec"><h2>L'équipe</h2><span id="teamSub">en ce moment</span></div>
+ <section class="bars" id="team"></section>
+
+ <div class="sec"><h2>Comment ils paient</h2><span>aujourd'hui</span></div>
+ <section class="mix"><div class="mixbar" id="mixbar"></div><div class="mixl" id="mixl"></div></section>
+
+ <div class="sec" id="salons"><h2>Tes salons</h2><span>aujourd'hui</span></div>
+ <section class="cmp" id="cmp"></section>
+
+ <div class="sec" id="week"><h2>La semaine</h2><span>clients par jour</span></div>
+ <section class="week"><div class="wk" id="wk"></div><div class="wnote" id="wnote"></div></section>
+
+ <div class="sec"><h2>Au fil de l'eau</h2><span>dernières minutes</span></div>
+ <section class="feed" id="feed"></section>
+</main>
+
+<nav class="nav">
+ <button class="on press" aria-label="En direct"><svg class="i"><use href="#home"/></svg></button>
+ <button class="press" aria-label="Salons"><svg class="i"><use href="#pin"/></svg></button>
+ <button class="plus press" id="bilanBtn" aria-label="Bilan de la semaine"><svg class="i"><use href="#chart"/></svg></button>
+ <button class="press" aria-label="Équipe"><svg class="i"><use href="#user"/></svg></button>
+ <button class="press" aria-label="Réglages"><svg class="i"><use href="#list"/></svg></button>
+</nav>
+<div class="toast" id="toast"><div class="ck"><svg class="i" style="stroke:#0B1A12;stroke-width:3"><use href="#check"/></svg></div><div><b id="tT"></b><span id="tS"></span></div></div>
+
+<script>
+// Données fictives. Riviera Palmeraie et tous les chiffres sont inventés pour la démo.
+const U=(id,w=400)=>`https://images.unsplash.com/photo-${id}?w=${w}&q=80&auto=format&fit=crop`;
+const SCENE=[U('1567894340315-735d7c361db0',900),U('1512864084360-7c0c4d0a0845',900),U('1653758265969-b048bb0b328a',900),U('1686671805337-7d8aa64b965f',900),U('1699641975121-5c3f55a553e5',900)];
+const SV={coupe:['Coupe homme',2000,30],cb:['Coupe + barbe',3000,40],degrade:['Dégradé',2500,35],barbe:['Barbe',1000,20],enfant:['Coupe enfant',1000,20]};
+const METH={cash:['Espèces','#E9E4DA','F'],wave:['Wave','#1DC8F2','W'],om:['Orange Money','#FF7900','OM'],mtn:['MTN MoMo','#FFCB05','M']};
+const SAL={
+ mb:{name:"M'Badon",img:SCENE[0],rec:58500,cli:22,att:9,trend:12,wait:3,occ:'3/3',mix:{cash:24500,wave:21000,om:9000,mtn:4000},
+  team:[{name:'Ibrahim',img:U('1657815695620-2a0171bf2cf2',200),rec:22000,cli:8,pc:.6,left:12,st:'Nº 13 · coupe'},{name:'Yao',img:U('1744636574936-9b3de5c85d0d',200),rec:19500,cli:7,pc:.25,left:26,st:'Nº 14 · dégradé'},{name:'Serge',img:U('1630541641285-dc0e4a454846',200),rec:17000,cli:7,pc:.1,left:27,st:'Nº 15 · coupe'}],
+  week:[41,22,25,27,0,0,0],today:3},
+ rp:{name:'Riviera Palmeraie',img:SCENE[2],rec:47000,cli:18,att:14,trend:-4,wait:5,occ:'2/3',mix:{cash:15000,wave:22000,om:6500,mtn:3500},
+  team:[{name:'Koffi',img:U('1657815695620-2a0171bf2cf2',200),rec:19000,cli:7,pc:.5,left:15,st:'Nº 9 · coupe + barbe'},{name:'Ali',img:U('1630541641285-dc0e4a454846',200),rec:16000,cli:6,pc:.8,left:5,st:'Nº 10 · coupe'},{name:'Jean',img:U('1744636574936-9b3de5c85d0d',200),rec:12000,cli:5,pc:0,left:0,st:'Fauteuil libre',free:true}],
+  week:[35,19,21,23,0,0,0],today:3}};
+const DAYS=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],TYP=[40,21,24,26,30,46,38];
+const T0=15*60+20,start=Date.now(),SPEED=12;const now=()=>T0+(Date.now()-start)/1000*SPEED/60;
+const fmt=n=>Math.round(n).toLocaleString('fr-FR').replace(/ | /g,' ');
+const hh=m=>{m=Math.round(m);return `${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`};
+const $=id=>document.getElementById(id);const buzz=(p=12)=>navigator.vibrate&&navigator.vibrate(p);
+let cur='mb',shownRec=0,feed=[
+ {n:12,svc:'degrade',m:'wave',b:'Yao',at:T0-2},{n:11,svc:'cb',m:'cash',b:'Ibrahim',at:T0-6},{n:10,svc:'coupe',m:'om',b:'Serge',at:T0-11},{n:9,svc:'barbe',m:'wave',b:'Ibrahim',at:T0-19}];
+function view(){if(cur!=='all')return SAL[cur];const a=SAL.mb,b=SAL.rp;const mix={};for(const k in a.mix)mix[k]=a.mix[k]+b.mix[k];
+ return {name:'Les deux salons',img:SCENE[3],rec:a.rec+b.rec,cli:a.cli+b.cli,att:Math.round((a.att*a.cli+b.att*b.cli)/(a.cli+b.cli)),trend:5,wait:a.wait+b.wait,occ:'5/6',mix,team:[...a.team,...b.team].sort((x,y)=>y.rec-x.rec).slice(0,3),week:a.week.map((v,i)=>v+b.week[i]),today:3}}
+function countTo(el,to){const from=shownRec,t0=performance.now();shownRec=to;
+ (function f(t){const k=Math.min(1,(t-t0)/700),e=1-Math.pow(1-k,3);el.innerHTML=fmt(from+(to-from)*e)+'<small> F</small>';if(k<1)requestAnimationFrame(f)})(t0)}
+function render(full){const v=view(),t=now();$('clock').textContent='Mercredi, '+hh(t);
+ if(full){$('heroImg').src=v.img;const h=$('hero');h.classList.remove('swap');void h.offsetWidth;h.classList.add('swap')}
+ countTo($('rec'),v.rec);$('cliN').textContent=v.cli;
+ $('trend').textContent=(v.trend>=0?'+':'')+v.trend+' % vs mercredi dernier';
+ $('waitN').textContent=v.wait;$('stack').innerHTML=Array.from({length:Math.min(3,v.wait)},(_,i)=>`<i>${16+i}</i>`).join('');
+ $('kAtt').textContent=v.att+' min';$('kPan').textContent=fmt(Math.round(v.rec/v.cli/50)*50)+' F';$('kOcc').textContent=v.occ;
+ const C=2*Math.PI*34;
+ $('team').innerHTML=v.team.map(b=>`<div class="bar ${b.free?'free':''}"><div class="ring"><svg viewBox="0 0 76 76"><circle class="bg" cx="38" cy="38" r="34"/><circle class="fg" cx="38" cy="38" r="34" stroke-dasharray="${C}" stroke-dashoffset="${b.free?0:C*(1-b.pc)}"/></svg><img src="${b.img}" alt=""></div><div class="nm">${b.name}</div><div class="money">${fmt(b.rec)} F</div><div class="cnt">${b.cli} clients · ${b.free?'libre':'encore '+b.left+' min'}</div></div>`).join('');
+ const tot=Object.values(v.mix).reduce((a,b)=>a+b,0);
+ $('mixbar').innerHTML=Object.entries(v.mix).map(([k,x])=>`<span style="flex-grow:${x};background:${METH[k][1]}"></span>`).join('');
+ $('mixl').innerHTML=Object.entries(v.mix).map(([k,x])=>`<div><i style="background:${METH[k][1]}"></i>${METH[k][0]}<b>${Math.round(x/tot*100)} %</b></div>`).join('');
+ $('cmp').innerHTML=['mb','rp'].map(k=>{const s=SAL[k];return `<div class="sal ${k===cur?'me':''}" data-s="${k}"><img src="${s.img.replace('w=900','w=500')}" alt=""><div class="tx"><span class="chip ${s.trend>=0?'acc':''}">${s.trend>=0?'+':''}${s.trend} %</span><b>${fmt(s.rec)} F</b><small>${s.name} · ${s.cli} clients · attente ${s.att} min</small></div></div>`}).join('');
+ const mx=Math.max(...TYP);
+ $('wk').innerHTML=DAYS.map((d,i)=>{const val=i<v.today?v.week[i]:i===v.today?v.cli:TYP[i]*(cur==='all'?1.8:1);const cls=i===v.today?'today':(i===0||i>=5)?'pk':'';return `<div class="${cls}"><em style="height:${Math.max(6,val/(mx*(cur==='all'?1.8:1))*100)}%;${i>v.today?'opacity:.35':''}"></em><span>${d}</span></div>`}).join('');
+ $('wnote').innerHTML=`Les pics restent <b>le lundi et le week-end</b>. Samedi, prévois tes 3 coiffeurs dès l'ouverture.`;
+ $('feed').innerHTML=feed.slice(0,5).map(f=>`<div class="f"><span class="lg" style="background:${METH[f.m][1]}">${METH[f.m][2]}</span><div class="t"><b>Nº ${f.n} encaissé · ${SV[f.svc][0]}</b><span>${f.b} · ${METH[f.m][0]} · ${Math.max(0,Math.round(t-f.at))<1?"à l'instant":'il y a '+Math.round(t-f.at)+' min'}</span></div><div class="a">${fmt(SV[f.svc][1])} F</div></div>`).join('');
+}
+$('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.s;$('seg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));buzz();render(true)};
+$('cmp').onclick=e=>{const s=e.target.closest('.sal');if(s)$('seg').querySelector(`[data-s="${s.dataset.s}"]`).click()};
+// Simulation : une vente arrive toutes les quelques secondes à M'Badon.
+const NEXT=[['coupe','cash','Serge'],['cb','wave','Ibrahim'],['degrade','om','Yao'],['enfant','cash','Serge'],['coupe','mtn','Ibrahim'],['barbe','wave','Yao']];let ni=0,nn=13;
+function sale(){const [svc,m,b]=NEXT[ni++%NEXT.length];const s=SAL.mb;s.rec+=SV[svc][1];s.cli++;s.mix[m]+=SV[svc][1];const tm=s.team.find(x=>x.name===b);tm.rec+=SV[svc][1];tm.cli++;
+ feed.unshift({n:nn++,svc,m,b,at:now()});if(cur!=='rp'){render();const r=$('rec');r.classList.remove('bump');void r.offsetWidth;r.classList.add('bump');toast(`+ ${fmt(SV[svc][1])} F · ${METH[m][0]}`,`${b} vient d'encaisser le Nº ${nn-1}`)}}
+setInterval(()=>{SAL.mb.team.forEach(x=>{if(!x.free){x.pc=Math.min(1,x.pc+.04);x.left=Math.max(1,x.left-1)}});SAL.rp.team.forEach(x=>{if(!x.free){x.pc=Math.min(1,x.pc+.03);x.left=Math.max(1,x.left-1)}});$('clock').textContent='Mercredi, '+hh(now())},5000);
+setInterval(sale,9000);
+let tt;function toast(a,b){$('tT').textContent=a;$('tS').textContent=b;$('toast').classList.add('on');buzz(18);clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2400)}
+$('bilanBtn').onclick=()=>{document.getElementById('week').scrollIntoView({behavior:'smooth'});buzz()};
+if(new URLSearchParams(location.search).has('f'))document.body.classList.add('framed');
+render(true);
+if(location.hash==='#salons')setTimeout(()=>{$('seg').querySelector('[data-s="all"]').click();document.getElementById('salons').scrollIntoView()},300);
+</script>
+</body></html>
