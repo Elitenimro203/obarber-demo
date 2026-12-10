@@ -3,7 +3,7 @@ import { useStore } from './store.jsx';
 import { FAMILIES, CATALOG, BARBERS, SCENES, priceOf, item, plan, money, clock } from './data.js';
 import { Ic, useToast, buzz } from './ui.jsx';
 
-const durTxt = (d) => (d >= 60 ? `${Math.floor(d / 60)} h${d % 60 ? ' ' + String(d % 60).padStart(2, '0') : ''}` : `${d} min`);
+const durTxt = (d) => (!d ? 'À emporter' : d >= 60 ? `${Math.floor(d / 60)} h${d % 60 ? ' ' + String(d % 60).padStart(2, '0') : ''}` : `${d} min`);
 
 // Liste de la carte, partagée par le client, la caisse, le coiffeur et le patron.
 export function CatalogList({ sel, onPick, fam, setFam, compact, right, grid }) {
