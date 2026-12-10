@@ -113,6 +113,9 @@ export default function Patron() {
         <button type="button" className="pay press" style={{ width: '100%', textAlign: 'left' }} onClick={() => go('gestion')}>
           <div className="ic"><Ic name="book" /></div><div className="t"><b>Ouvrir la gestion</b><span>Ajouter un coiffeur, changer un prix : tous les téléphones suivent</span></div><Ic name="arrow" style={{ color: 'var(--mute)' }} />
         </button>
+        <button type="button" className="pay press" style={{ width: '100%', textAlign: 'left', marginTop: 8 }} onClick={() => go('gestion-bilan')}>
+          <div className="ic"><Ic name="chart" /></div><div className="t"><b>Bilan du mois</b><span>Par coiffeur, par moyen de paiement, export Excel</span></div><Ic name="arrow" style={{ color: 'var(--mute)' }} />
+        </button>
         </>) : (<>
         <div className="sec"><h2>La carte et les prix</h2><span>{Object.keys(state.prices || {}).length ? `${Object.keys(state.prices).length} prix modifiés` : `${CATALOG.length} prestations`}</span></div>
         <button type="button" className="pay press" style={{ width: '100%', textAlign: 'left' }} onClick={() => setCarte(true)}>
@@ -125,6 +128,20 @@ export default function Patron() {
           <div className="wnote">Les pics restent <b>le lundi et le week-end</b>. Les autres jours de la semaine sont fictifs.</div>
         </section>
         </>)}
+
+        {(() => {
+          const cx = state.tickets.filter((t) => t.status === 'cancelled');
+          const outs = state.outs || [];
+          if (!cx.length && !outs.length) return null;
+          const nm = (id) => (state.staffAll || []).find((x) => x.id === id)?.name || '';
+          return (<>
+            <div className="sec"><h2>Annulations et sorties</h2><span>{cx.length + outs.length} aujourd'hui</span></div>
+            <section className="jr">
+              {cx.map((t) => <div key={'c' + t.n} className="jl off"><span className="lg" style={{ background: 'var(--card2)', color: 'var(--accT)' }}><Ic name="close" size={14} /></span><span className="t"><b>Nº {t.n} · {t.refunded ? 'encaissement annulé' : 'retiré de la file'}</b><em>{t.cancelReason}{t.cancelBy ? ' · ' + nm(t.cancelBy) : ''} · {clock(t.cancelledAt)}</em></span><span className="a">{money(total(t))} F</span></div>)}
+              {outs.map((o, i) => <div key={'o' + i} className="jl out"><span className="lg"><Ic name="minus" size={14} /></span><span className="t"><b>Sortie · {o.reason}</b><em>{o.by ? nm(o.by) + ' · ' : ''}{clock(o.at)}</em></span><span className="a">− {money(o.amount)} F</span></div>)}
+            </section>
+          </>);
+        })()}
 
         {seg !== 'rp' && (<>
           <div className="sec"><h2>Au fil de l'eau</h2><span>{SALON.name}</span></div>

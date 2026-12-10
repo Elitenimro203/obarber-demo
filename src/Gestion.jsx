@@ -4,6 +4,7 @@ import { useStore } from './store.jsx';
 import { FAMILIES_ALL, ALL_METHODS, LINKS, initials, famIcon, money } from './data.js';
 import { Ic, Sheet, useToast, NetBadge, buzz, Field } from './ui.jsx';
 import { Qr } from './Caisse.jsx';
+import Bilan from './Bilan.jsx';
 
 const ROLES = [['coiffeur', 'Coiffeur'], ['caisse', 'Caisse'], ['gerant', 'Gérant']];
 const ROLE_TXT = Object.fromEntries(ROLES);
@@ -224,9 +225,10 @@ export default function Gestion() {
           <button type="button" className="logo press" onClick={() => go('accueil')}>O’ BARBER</button>
           <div className="hi"><small><NetBadge /></small><b>Gestion</b></div>
         </header>
-        <Seg value={tab} options={[['equipe', 'Équipe'], ['carte', 'Carte et prix'], ['salon', 'Salon']]} onChange={(k) => go('gestion-' + k)} />
+        <Seg value={tab} options={[['equipe', 'Équipe'], ['carte', 'Carte'], ['bilan', 'Bilan'], ['salon', 'Salon']]} onChange={(k) => go('gestion-' + k)} />
         {tab === 'equipe' && <Equipe open={(s) => setEdit({ kind: 'staff', s })} />}
         {tab === 'carte' && <Carte open={(s) => setEdit({ kind: 'service', s })} />}
+        {tab === 'bilan' && <Bilan toast={toast} />}
         {tab === 'salon' && <Reglages toast={toast} />}
       </main>
       <Sheet open={!!edit} onClose={close}>

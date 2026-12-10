@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import { useStore } from './store.jsx';
-import { SALON, LINKS, fondOf, CATALOG, item, priceOf, BARBERS, METHODS, METHOD_STYLE, SCENES, FOND, plan, total, label, who, barberName, money, clock, duration, dayStats, roundUp5 } from './data.js';
+import { SALON, LINKS, fondOf, methodName, CATALOG, item, priceOf, BARBERS, METHODS, METHOD_STYLE, SCENES, FOND, plan, total, label, who, barberName, money, clock, duration, dayStats, roundUp5 } from './data.js';
 import { Ic, Logo, NetBadge, Ring, Sheet, useToast, Nav, buzz, today } from './ui.jsx';
 import { CatalogList } from './Carte.jsx';
 
+const staffName = (state, id) => (state.staffAll || []).find((x) => x.id === id)?.name || '';
 const chez = (n) => (/^[AEIOUYÉH]/i.test(n) ? "d'" + n : 'de ' + n);
 export const ticketUrl = (t) => `${location.origin}${location.pathname}${LINKS.ticket(t)}`;
 
@@ -14,7 +15,7 @@ export function Qr({ text }) {
 }
 
 export default function Caisse() {
-  const { state, dispatch, now } = useStore();
+  const { state, dispatch, now, mode } = useStore();
   const [toastNode, toast] = useToast();
   const [sheet, setSheet] = useState(null); // {k:'pay'|'new'|'ticket'|'close'|'finish', ...}
   const close = () => setSheet(null);
@@ -26,7 +27,9 @@ export default function Caisse() {
   const nxB = nx && p.eta[nx.n].barber;
   const nxFree = nx && !serv[nxB];
   const mins = nx ? Math.max(0, Math.ceil(p.eta[nx.n].at - now)) : 0;
-  const lastAt = Math.min(...BARBERS.map((b) => p.free[b.id]));
+  const lastAt = BARBERS.length ? Math.min(...BARBERS.map((b) => p.free[b.id])) : now;
+  const paidToday = state.tickets.filter((t) => t.status === 'paid' || t.refunded).sort((a, b) => (b.paidAt || 0) - (a.paidAt || 0));
+  const outs = state.outs || [];
   const totPay = topay.reduce((s, t) => s + total(t), 0);
 
   const seat = () => { if (!nx || !nxFree) return; dispatch({ type: 'take', n: nx.n, barber: nxB }); toast(`Nº ${nx.n} installé`, `fauteuil ${chez(barberName(nxB))}`); };
@@ -90,14 +93,30 @@ export default function Caisse() {
         <div className="sec"><h2>Ensuite</h2><span>passage estimé</span></div>
         <section>
           {waiting.slice(1).map((t) => (
-            <div key={t.n} className="q">
+            <button type="button" key={t.n} className="q press" style={{ width: '100%', textAlign: 'left' }} onClick={() => setSheet({ k: 'cancel', n: t.n })}>
               <div className="no">{t.n}</div>
               <div className="t"><b>{who(t)}{t.src === 'qr' && <span className="chip" style={{ height: 20, fontSize: 10, marginLeft: 6, verticalAlign: 2 }}>par QR</span>}</b><span>{label(t)} · {t.pref === 'any' ? 'premier libre' : 'demande ' + barberName(t.pref)}</span></div>
               <div className="h">{clock(p.eta[t.n].at)}<span>attend {Math.max(0, Math.round(now - t.created))} min</span></div>
-            </div>
+            </button>
           ))}
           {waiting.length < 2 && <div className="empty">Personne après le prochain.</div>}
         </section>
+
+        <div className="sec"><h2>Encaissés aujourd'hui</h2><span>{paidToday.length ? 'touche pour annuler' : ''}</span></div>
+        <section className="jr">
+          {paidToday.slice(0, 30).map((t) => (
+            <button type="button" key={t.n} className={'jl press' + (t.refunded ? ' off' : '')} disabled={t.refunded} onClick={() => setSheet({ k: 'refund', n: t.n })}>
+              <span className="lg" style={{ background: METHOD_STYLE[t.method]?.[0] || '#444' }}>{METHOD_STYLE[t.method]?.[1]}</span>
+              <span className="t"><b>Nº {t.n} · {label(t)}</b><em>{t.refunded ? `Annulé · ${t.cancelReason}${t.cancelBy ? ' · ' + staffName(state, t.cancelBy) : ''}` : `${barberName(t.barber)} · ${clock(t.paidAt)}`}</em></span>
+              <span className="a">{money(total(t))} F</span>
+            </button>
+          ))}
+          {outs.map((o, i) => (
+            <div key={'o' + i} className="jl out"><span className="lg"><Ic name="minus" size={14} /></span><span className="t"><b>Sortie · {o.reason}</b><em>{clock(o.at)}{o.by ? ' · ' + staffName(state, o.by) : ''}</em></span><span className="a">− {money(o.amount)} F</span></div>
+          ))}
+          {!paidToday.length && !outs.length && <div className="empty">Rien encore aujourd'hui.</div>}
+        </section>
+        {!state.closure && <button type="button" className="btn ghost press" style={{ width: '100%', marginTop: 10 }} onClick={() => setSheet({ k: 'out' })}><Ic name="minus" /> Sortie de caisse</button>}
       </main>
 
       <Nav items={[
@@ -108,19 +127,21 @@ export default function Caisse() {
         { icon: 'swap', label: 'Changer de poste', onClick: () => (location.hash = 'accueil') },
       ]} />
 
-      <Sheet open={sheet?.k === 'pay'} onClose={close}><PaySheet n={sheet?.n} done={(t, m) => { close(); toast('Encaissé', `Nº ${t.n} · ${money(total(t))} F · ${m}`); }} /></Sheet>
+      <Sheet open={sheet?.k === 'pay'} onClose={close}><PaySheet n={sheet?.n} cancel={(n) => setSheet({ k: 'cancel', n })} done={(t, m) => { close(); toast('Encaissé', `Nº ${t.n} · ${money(total(t))} F · ${m}`); }} /></Sheet>
       <Sheet open={sheet?.k === 'new'} onClose={close}><NewSheet p={p} done={(n, at) => { toast(`Nº ${n} ajouté à la file`, `passe vers ${clock(at)}`); setSheet({ k: 'ticket', n }); }} /></Sheet>
       <Sheet open={sheet?.k === 'carte'} onClose={close}><CarteSheet /></Sheet>
       <Sheet open={sheet?.k === 'ticket'} onClose={close}><TicketSheet n={sheet?.n} /></Sheet>
       <Sheet open={sheet?.k === 'close'} onClose={close}><CloseSheet done={(d) => { close(); toast('Caisse clôturée', d === 0 ? 'Récapitulatif envoyé au patron' : `Écart de ${d > 0 ? '+' : ''}${money(d)} F signalé au patron`); }} /></Sheet>
+      <Sheet open={sheet?.k === 'cancel' || sheet?.k === 'refund'} onClose={close}><CancelSheet key={sheet?.k + sheet?.n} n={sheet?.n} refund={sheet?.k === 'refund'} done={(t, r) => { close(); toast(r ? `Encaissement du Nº ${t.n} annulé` : `Nº ${t.n} retiré de la file`, 'Le patron voit qui et pourquoi'); }} /></Sheet>
+      <Sheet open={sheet?.k === 'out'} onClose={close}><OutSheet done={(o) => { close(); toast(`Sortie de ${money(o.amount)} F`, o.reason); }} /></Sheet>
       <Sheet open={sheet?.k === 'finish'} onClose={close}><FinishSheet n={sheet?.n} barber={sheet?.barber} done={(t) => { close(); toast(`Nº ${t.n} terminé`, 'Il passe à « À encaisser »'); }} /></Sheet>
       {toastNode}
     </>
   );
 }
 
-function PaySheet({ n, done }) {
-  const { state, dispatch } = useStore();
+function PaySheet({ n, done, cancel }) {
+  const { state, dispatch, mode } = useStore();
   const [m, setM] = useState(null);
   const [loyal, setLoyal] = useState(false);
   const t = state.tickets.find((x) => x.n === n);
@@ -137,13 +158,14 @@ function PaySheet({ n, done }) {
         <span className="lg" style={{ background: METHOD_STYLE[x.id][0], color: '#111' }}>{METHOD_STYLE[x.id][1]}</span>{x.name}
       </button>))}
     </div>
-    <button type="button" className="who press" style={{ width: '100%', textAlign: 'left' }} onClick={() => setLoyal(!loyal)}>
+    {mode === 'demo' && <button type="button" className="who press" style={{ width: '100%', textAlign: 'left' }} onClick={() => setLoyal(!loyal)}>
       <div className="t"><b>Le client veut la fidélité</b><span>Seulement s'il accepte : on garde son numéro pour sa 10e coupe offerte</span></div>
       <span className={'tg' + (loyal ? ' on' : '')} style={{ width: 46, height: 28, borderRadius: 14, background: loyal ? 'var(--acc)' : '#2A2A2E', position: 'relative', flex: 'none', transition: 'background .2s' }}><i style={{ position: 'absolute', top: 3, left: loyal ? 21 : 3, width: 22, height: 22, borderRadius: '50%', background: '#fff', transition: 'left .25s' }} /></span>
-    </button>
+    </button>}
     <button type="button" className="cta press" disabled={!m} onClick={() => { dispatch({ type: 'pay', n: t.n, method: m }); if (loyal) dispatch({ type: 'loyalty', n: t.n, value: true }); done(t, METHODS.find((x) => x.id === m).name); }}>
       {m ? `Valider le paiement · ${METHODS.find((x) => x.id === m).name}` : 'Choisir le moyen de paiement'}
     </button>
+    <button type="button" className="linkbtn" style={{ width: '100%' }} onClick={() => cancel(t.n)}>Le client ne paie pas ? Annuler ce ticket</button>
   </>);
 }
 
@@ -154,8 +176,9 @@ function NewSheet({ p, done }) {
   const [bar, setBar] = useState('any');
   const N = state.tickets.reduce((m, t) => Math.max(m, t.n), 0) + 1;
   const ends = Object.fromEntries(BARBERS.map((b) => [b.id, p.free[b.id]]));
-  const pick = bar === 'any' ? Object.keys(ends).reduce((a, b) => (ends[b] < ends[a] ? b : a)) : bar;
-  const at = Math.max(now, ends[pick]);
+  const ids = Object.keys(ends);
+  const pick = bar === 'any' ? (ids.length ? ids.reduce((a, b) => (ends[b] < ends[a] ? b : a)) : null) : bar;
+  const at = Math.max(now, (pick && ends[pick]) || now);
   const s = CATALOG.find((x) => x.id === svc);
   return (<>
     <h3>Nouveau client <span style={{ color: 'var(--accT)' }}>· Nº {N}</span></h3><div className="sub">La prestation, puis le coiffeur. C'est tout.</div>
@@ -234,5 +257,42 @@ function CloseSheet({ done }) {
       : <div className="gap ko"><span>{d < 0 ? 'Il manque' : 'Il y a en trop'}</span><span>{d > 0 ? '+' : ''}{money(d)} F</span></div>}
     <div className="ctrl"><i style={{ background: unpaid ? 'var(--acc)' : 'var(--green)' }} /><span>{unpaid ? `${unpaid} coupe${unpaid > 1 ? 's' : ''} terminée${unpaid > 1 ? 's' : ''} pas encore encaissée${unpaid > 1 ? 's' : ''}` : 'Toutes les coupes terminées ont un encaissement'}</span></div>
     <button type="button" className="cta press" disabled={!num} onClick={() => { dispatch({ type: 'close', data: { counted: num, expected: exp, diff: d, rev: st.rev, n: st.n } }); done(d); }}>Clôturer et envoyer au patron</button>
+  </>);
+}
+
+// Annuler sans effacer : le ticket reste, barré, avec le motif, l'heure et la personne.
+const WHY = { cancel: ['Parti avant son tour', 'Erreur de saisie', 'Doublon'], refund: ['Erreur de saisie', 'Mauvais moyen de paiement', 'Client remboursé'] };
+function CancelSheet({ n, refund, done }) {
+  const { state, dispatch } = useStore();
+  const [why, setWhy] = useState(null);
+  const [txt, setTxt] = useState('');
+  const t = state.tickets.find((x) => x.n === n);
+  if (!t) return null;
+  const reason = why === 'Autre' ? txt.trim() : why;
+  return (<>
+    <h3>{refund ? `Annuler l'encaissement du Nº ${n} ?` : `Retirer le Nº ${n} ?`}</h3>
+    <div className="sub">{label(t)} · {money(total(t))} F{refund ? ` · ${methodName(t.method)}` : ''}. Rien n'est effacé : le patron voit le motif.</div>
+    <div className="lab">Pourquoi ?</div>
+    <div className="why">{[...WHY[refund ? 'refund' : 'cancel'], 'Autre'].map((w) => <button type="button" key={w} className={'press' + (why === w ? ' on' : '')} onClick={() => { setWhy(w); buzz(); }}>{w}</button>)}</div>
+    {why === 'Autre' && <label className="fld" style={{ marginTop: 12 }}><input autoFocus placeholder="Écris le motif" value={txt} onChange={(e) => setTxt(e.target.value)} /></label>}
+    <button type="button" className="cta press" disabled={!reason} onClick={() => { dispatch({ type: refund ? 'refund' : 'cancel', n, reason }); done(t, refund); }}>{refund ? "Annuler l'encaissement" : 'Retirer de la file'}</button>
+  </>);
+}
+
+const OUT_WHY = ['Achat de produits', 'Transport', 'Avance à un coiffeur', 'Autre'];
+function OutSheet({ done }) {
+  const { dispatch } = useStore();
+  const [v, setV] = useState('');
+  const [why, setWhy] = useState(null);
+  const [txt, setTxt] = useState('');
+  const amount = +v.replace(/\D/g, '') || 0;
+  const reason = why === 'Autre' ? txt.trim() : why;
+  return (<>
+    <h3>Sortie de caisse</h3><div className="sub">De l'argent pris dans la caisse en espèces. Déduit à la clôture du soir.</div>
+    <label className="count"><input inputMode="numeric" placeholder="0" value={v} onChange={(e) => { const x = +e.target.value.replace(/\D/g, ''); setV(x ? money(x) : ''); }} /><span>F</span></label>
+    <div className="lab">Pour quoi ?</div>
+    <div className="why">{OUT_WHY.map((w) => <button type="button" key={w} className={'press' + (why === w ? ' on' : '')} onClick={() => { setWhy(w); buzz(); }}>{w}</button>)}</div>
+    {why === 'Autre' && <label className="fld" style={{ marginTop: 12 }}><input autoFocus placeholder="Écris le motif" value={txt} onChange={(e) => setTxt(e.target.value)} /></label>}
+    <button type="button" className="cta press" disabled={!amount || !reason} onClick={() => { const o = { amount, reason }; dispatch({ type: 'out', ...o }); done(o); }}>{amount ? `Sortir ${money(amount)} F` : 'Écris le montant'}</button>
   </>);
 }
