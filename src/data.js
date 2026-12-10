@@ -1,0 +1,129 @@
+// Données de démonstration. Prix et durées : hypothèses à confirmer avec le salon.
+export const SERVICES = [
+  { id: 'coupe', name: 'Coupe homme', price: 3500, dur: 30 },
+  { id: 'cb', name: 'Coupe + barbe', price: 5500, dur: 40 },
+  { id: 'degrade', name: 'Dégradé', price: 4000, dur: 35 },
+  { id: 'barbe', name: 'Barbe', price: 2000, dur: 20 },
+  { id: 'enfant', name: 'Coupe enfant', price: 2500, dur: 20 },
+];
+
+export const EXTRAS = [
+  { id: 'barbe', name: 'Barbe', price: 2000, dur: 20 },
+  { id: 'contours', name: 'Contours', price: 1000, dur: 10 },
+  { id: 'soin', name: 'Soin barbe', price: 1500, dur: 10 },
+  { id: 'produit', name: 'Cire coiffante', price: 3000, dur: 0 },
+];
+
+export const BARBERS = [
+  { id: 'ib', name: 'Ibrahim', chair: 2, ini: 'IB' },
+  { id: 'ya', name: 'Yao', chair: 3, ini: 'YA' },
+  { id: 'se', name: 'Serge', chair: 1, ini: 'SE' },
+];
+
+export const METHODS = [
+  { id: 'cash', name: 'Espèces' },
+  { id: 'wave', name: 'Wave' },
+  { id: 'om', name: 'Orange Money' },
+  { id: 'mtn', name: 'MTN MoMo' },
+];
+
+const S = Object.fromEntries(SERVICES.map((s) => [s.id, s]));
+const E = Object.fromEntries(EXTRAS.map((s) => [s.id, s]));
+const it = (...ids) => ids.map((id) => ({ ...(S[id] || E[id]) }));
+const hm = (h, m) => h * 60 + m;
+
+function paid(n, items, method, at, barber) {
+  return { n, name: '', items, pref: barber, barber, status: 'paid', created: at - 50, started: at - 40, finished: at - 5, paidAt: at, method, loyalty: false };
+}
+
+export function seed(scenario = 'live', resetAt = Date.now()) {
+  const appts = [{ id: 'herve', name: 'Hervé', items: it('cb'), barber: 'ib', at: hm(16, 30) }];
+  if (scenario === 'morning') {
+    return { v: 1, scenario, startMin: hm(8, 30), resetAt, tickets: [], appts, undo: {}, closure: null };
+  }
+  const tickets = [
+    paid(1, it('cb'), 'cash', hm(9, 10), 'ib'),
+    paid(2, it('degrade', 'barbe'), 'wave', hm(9, 40), 'ya'),
+    paid(3, it('cb'), 'cash', hm(10, 15), 'se'),
+    paid(4, it('degrade', 'barbe', 'soin'), 'wave', hm(11, 0), 'ib'),
+    paid(5, it('coupe', 'enfant', 'enfant', 'barbe'), 'cash', hm(12, 20), 'ya'),
+    paid(6, it('enfant'), 'cash', hm(13, 40), 'se'),
+    paid(7, it('cb'), 'cash', hm(14, 5), 'ib'),
+    paid(8, it('degrade'), 'wave', hm(14, 31), 'ya'),
+    paid(9, it('coupe'), 'mtn', hm(14, 46), 'se'),
+    paid(10, it('barbe'), 'om', hm(14, 58), 'ib'),
+    { n: 11, name: 'Moussa', items: it('coupe', 'barbe'), pref: 'any', barber: 'ib', status: 'topay', created: hm(14, 20), started: hm(14, 30), finished: hm(15, 12) },
+    { n: 12, name: '', items: it('degrade'), pref: 'any', barber: 'ya', status: 'topay', created: hm(14, 25), started: hm(14, 40), finished: hm(15, 15) },
+    { n: 13, name: '', items: it('coupe'), pref: 'any', barber: 'ib', status: 'service', created: hm(14, 35), started: hm(15, 2) },
+    { n: 14, name: '', items: it('degrade'), pref: 'any', barber: 'ya', status: 'service', created: hm(14, 50), started: hm(15, 16) },
+    { n: 15, name: '', items: it('coupe'), pref: 'any', barber: 'se', status: 'service', created: hm(14, 58), started: hm(15, 17) },
+    { n: 16, name: '', items: it('coupe'), pref: 'any', status: 'waiting', created: hm(15, 8) },
+    { n: 17, name: 'Arnaud', items: it('barbe'), pref: 'se', status: 'waiting', created: hm(15, 12) },
+    { n: 18, name: '', items: it('enfant'), pref: 'any', status: 'waiting', created: hm(15, 15) },
+  ];
+  return { v: 1, scenario, startMin: hm(15, 20), resetAt, tickets, appts, undo: {}, closure: null };
+}
+
+// Salon 2 est fictif : chiffres figés pour la comparaison.
+export const SALON2 = {
+  name: 'Salon 2',
+  today: { rev: 41300, n: 8, wait: 31 },
+  week: { rev: 601800, n: 118, wait: 27 },
+  month: { rev: 2412500, n: 472, wait: 25 },
+  chairs: [
+    { name: 'Koffi', ini: 'KO', label: '#9 · 12 min' },
+    { name: 'Didier', ini: 'DI', label: 'Libre' },
+  ],
+};
+// Jours précédents de M'Badon, auxquels s'ajoute la journée en cours.
+export const MBADON_BASE = {
+  week: { rev: 700100, n: 132, wait: 14 },
+  month: { rev: 2846000, n: 540, wait: 15 },
+  todayWait: 14,
+};
+
+// ---------- calculs ----------
+export const total = (t) => t.items.reduce((s, i) => s + i.price, 0);
+export const duration = (t) => Math.max(10, t.items.reduce((s, i) => s + i.dur, 0));
+export const label = (t) => t.items.map((i) => i.name).join(' + ');
+export const who = (t) => t.name || 'Client de passage';
+export const barberName = (id) => BARBERS.find((b) => b.id === id)?.name || '';
+export const methodName = (id) => METHODS.find((m) => m.id === id)?.name || '';
+
+export const money = (n) => Math.round(n).toLocaleString('fr-FR').replace(/\s/g, ' ');
+export function clock(min) {
+  const m = Math.floor(min);
+  const h = Math.floor(m / 60) % 24;
+  const mm = m % 60;
+  return `${h} h ${String(mm).padStart(2, '0')}`;
+}
+export const roundUp5 = (min) => Math.ceil(min / 5) * 5;
+
+// Quand chaque fauteuil se libère, en tenant compte de la file.
+export function plan(state, now) {
+  const free = {};
+  for (const b of BARBERS) {
+    const cur = state.tickets.find((t) => t.status === 'service' && t.barber === b.id);
+    free[b.id] = cur ? Math.max(now, cur.started + duration(cur)) : now;
+  }
+  const eta = {};
+  const waiting = state.tickets.filter((t) => t.status === 'waiting').sort((a, b) => a.n - b.n);
+  for (const t of waiting) {
+    const bid = t.pref !== 'any' ? t.pref : earliest(free);
+    eta[t.n] = { barber: bid, at: free[bid] };
+    free[bid] += duration(t);
+  }
+  const first = earliest(free);
+  return { free, eta, first, firstAt: free[first] };
+}
+function earliest(free) {
+  return Object.keys(free).reduce((a, b) => (free[b] < free[a] ? b : a));
+}
+
+export function dayStats(state) {
+  const paidT = state.tickets.filter((t) => t.status === 'paid');
+  const rev = paidT.reduce((s, t) => s + total(t), 0);
+  const byMethod = Object.fromEntries(METHODS.map((m) => [m.id, 0]));
+  for (const t of paidT) byMethod[t.method] += total(t);
+  return { rev, n: paidT.length, avg: paidT.length ? rev / paidT.length : 0, byMethod, paid: paidT };
+}
