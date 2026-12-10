@@ -15,7 +15,7 @@
 .live{display:inline-flex;align-items:center;gap:7px}
 .live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(95,208,142,.6);animation:pulse 1.8s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(95,208,142,0)}100%{box-shadow:0 0 0 0 rgba(95,208,142,0)}}
-.big{word-spacing:.14em;font-size:52px;font-weight:800;letter-spacing:-.045em;line-height:1;margin-top:12px}
+.big .sp{display:inline-block;width:.2em}.big{font-size:52px;font-weight:800;letter-spacing:-.045em;line-height:1;margin-top:12px}
 .big small{font-size:20px;color:#D9D9DD;font-weight:600;letter-spacing:0}
 .big.bump{animation:bump .6s var(--spring)}
 @keyframes bump{40%{transform:scale(1.06);color:var(--accT)}}
@@ -148,7 +148,7 @@ let cur='mb',shownRec=0,feed=[
 function view(){if(cur!=='all')return SAL[cur];const a=SAL.mb,b=SAL.rp;const mix={};for(const k in a.mix)mix[k]=a.mix[k]+b.mix[k];
  return {name:'Les deux salons',img:SCENE[3],rec:a.rec+b.rec,cli:a.cli+b.cli,att:Math.round((a.att*a.cli+b.att*b.cli)/(a.cli+b.cli)),trend:5,wait:a.wait+b.wait,occ:'5/6',mix,team:[...a.team,...b.team].sort((x,y)=>y.rec-x.rec).slice(0,3),week:a.week.map((v,i)=>v+b.week[i]),today:3}}
 function countTo(el,to){const from=shownRec,t0=performance.now();shownRec=to;
- (function f(t){const k=Math.min(1,(t-t0)/700),e=1-Math.pow(1-k,3);el.innerHTML=fmt(from+(to-from)*e)+'<small> F</small>';if(k<1)requestAnimationFrame(f)})(t0)}
+ (function f(t){const k=Math.min(1,(t-t0)/700),e=1-Math.pow(1-k,3);el.innerHTML=fmt(from+(to-from)*e).replace(/\s/g,'<i class="sp"></i>')+'<small> F</small>';if(k<1)requestAnimationFrame(f)})(t0)}
 function render(full){const v=view(),t=now();$('clock').textContent='Mercredi, '+hh(t);
  if(full){$('heroImg').src=v.img;const h=$('hero');h.classList.remove('swap');void h.offsetWidth;h.classList.add('swap')}
  countTo($('rec'),v.rec);$('cliN').textContent=v.cli;
