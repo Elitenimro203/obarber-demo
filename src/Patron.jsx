@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from './store.jsx';
-import { BARBERS, METHODS, METHOD_STYLE, SCENES, SALON2, dayStats, total, label, money, clock, duration, barberName } from './data.js';
-import { Ic, Ring, useToast, Nav, today, NetBadge } from './ui.jsx';
+import { CATALOG, priceOf, BARBERS, METHODS, METHOD_STYLE, SCENES, SALON2, dayStats, total, label, money, clock, duration, barberName } from './data.js';
+import { Ic, Ring, useToast, Nav, today, NetBadge, Sheet, buzz } from './ui.jsx';
+import { CatalogList } from './Carte.jsx';
 
 const WEEK = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 const TYP = [40, 21, 24, 26, 30, 46, 38]; // clients par jour, fictif : pics lundi et week-end (terrain)
@@ -24,6 +25,7 @@ export default function Patron() {
   const { state, now, go } = useStore();
   const [toastNode, toast] = useToast();
   const [seg, setSeg] = useState('mb');
+  const [carte, setCarte] = useState(false);
   const st = dayStats(state);
   const lastPaid = useRef(st.n);
   useEffect(() => {
@@ -103,6 +105,11 @@ export default function Patron() {
           ))}
         </section>
 
+        <div className="sec"><h2>La carte et les prix</h2><span>{Object.keys(state.prices || {}).length ? `${Object.keys(state.prices).length} prix modifiés` : `${CATALOG.length} prestations`}</span></div>
+        <button type="button" className="pay press" style={{ width: '100%', textAlign: 'left' }} onClick={() => setCarte(true)}>
+          <div className="ic"><Ic name="book" /></div><div className="t"><b>Modifier la carte</b><span>Un prix changé ici change partout : caisse, coiffeurs, carte des clients</span></div><Ic name="arrow" style={{ color: 'var(--mute)' }} />
+        </button>
+
         <div className="sec"><h2>La semaine</h2><span>clients par jour</span></div>
         <section className="week">
           <div className="wk">{WEEK.map((d, i) => { const val = i === dow ? v.n : TYP[i] * mul; const cls = i === dow ? 'today' : (i === 0 || i >= 5) ? 'pk' : ''; return <div key={d} className={cls}><em style={{ height: `${Math.max(6, Math.min(100, val / mx * 100))}%`, opacity: i > dow ? 0.35 : 1 }} /><span>{d}</span></div>; })}</div>
@@ -125,7 +132,25 @@ export default function Patron() {
         { icon: 'user', label: 'Équipe', onClick: () => document.querySelector('.bars')?.scrollIntoView({ behavior: 'smooth' }) },
         { icon: 'swap', label: 'Changer de poste', onClick: () => go('accueil') },
       ]} />
+      <Sheet open={carte} onClose={() => setCarte(false)}><PriceSheet toast={toast} close={() => setCarte(false)} /></Sheet>
       {toastNode}
     </div>
   );
+}
+
+function PriceSheet({ toast, close }) {
+  const { state, dispatch } = useStore();
+  const [fam, setFam] = useState('coupes');
+  const set = (s, v) => { dispatch({ type: 'price', id: s.id, price: v }); buzz(); };
+  return (<>
+    <h3>La carte de M'Badon</h3><div className="sub">Ajuste par pas de 500 F. Seuls la coupe homme et la coupe enfant viennent de l'affiche du salon : les autres prix sont à confirmer.</div>
+    <CatalogList compact fam={fam} setFam={setFam} right={(s, v) => (
+      <span className="step" onClick={(e) => e.stopPropagation()}>
+        <span role="button" tabIndex={0} className="press" style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--card2)', display: 'grid', placeItems: 'center' }} onClick={() => set(s, Math.max(0, v - 500))} aria-label="Baisser"><Ic name="minus" size={16} /></span>
+        <b className={v !== s.price ? 'mod' : ''}>{money(v)} F</b>
+        <span role="button" tabIndex={0} className="press" style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--card2)', display: 'grid', placeItems: 'center' }} onClick={() => set(s, v + 500)} aria-label="Augmenter"><Ic name="plus" size={16} /></span>
+      </span>
+    )} />
+    <button type="button" className="cta press" onClick={() => { close(); toast('Carte à jour', 'Les nouveaux prix sont déjà sur tous les téléphones'); }}>C'est bon</button>
+  </>);
 }

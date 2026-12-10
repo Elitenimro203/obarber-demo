@@ -6,6 +6,7 @@ import Caisse from './Caisse.jsx';
 import Coiffeur, { ChoixCoiffeur } from './Coiffeur.jsx';
 import Patron from './Patron.jsx';
 import Ticket from './Ticket.jsx';
+import Carte from './Carte.jsx';
 
 function Accueil() {
   const { go, dispatch } = useStore();
@@ -33,7 +34,7 @@ function Accueil() {
           </button>
         ))}
       </section>
-      <p style={{ color: 'var(--mute)', fontSize: 13, margin: '16px 4px 0', lineHeight: 1.5 }}>Le client, lui, n'a rien à installer : la caisse lui montre un QR qui ouvre son ticket.</p>
+      <p style={{ color: 'var(--mute)', fontSize: 13, margin: '16px 4px 0', lineHeight: 1.5 }}>Le client, lui, n'a rien à installer : il scanne le QR de l'entrée, choisit sa coupe sur <a href="#carte" style={{ color: 'var(--accT)' }}>la carte</a> et prend son ticket.</p>
       <div style={{ marginTop: 24 }}>
         {confirm ? (
           <div className="card" style={{ display: 'grid', gap: 10 }}>
@@ -60,6 +61,7 @@ export default function App() {
   else if (route === 'coiffeur') view = <ChoixCoiffeur />;
   else if (parts[0] === 'coiffeur') view = <Coiffeur id={parts[1]} />;
   else if (route.startsWith('patron')) view = <Patron />;
+  else if (route === 'carte') view = <Carte />;
   else if (parts[0] === 'ticket') view = <Ticket n={+parts[1]} />;
   else view = <Accueil />;
   const off = net.status === 'offline' && route !== 'accueil';

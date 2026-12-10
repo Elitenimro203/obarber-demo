@@ -1,19 +1,36 @@
-// Données de démonstration. Coupe homme 2 000 F et coupe enfant 1 000 F : affiche du salon.
-// Les autres prix et toutes les durées sont des hypothèses à confirmer avec le salon.
-export const SERVICES = [
-  { id: 'coupe', name: 'Coupe homme', price: 2000, dur: 30, icon: 'scissors' },
-  { id: 'cb', name: 'Coupe + barbe', price: 3000, dur: 40, icon: 'combo' },
-  { id: 'degrade', name: 'Dégradé', price: 2500, dur: 35, icon: 'clipper' },
-  { id: 'barbe', name: 'Barbe', price: 1000, dur: 20, icon: 'beard' },
-  { id: 'enfant', name: 'Coupe enfant', price: 1000, dur: 20, icon: 'kid' },
+// La carte du salon. Coupe homme 2 000 F et coupe enfant 1 000 F : affiche d'O'Barber.
+// Tous les autres prix et durées sont des HYPOTHÈSES : le patron les corrige depuis son écran.
+export const FAMILIES = [
+  { id: 'coupes', name: 'Coupes', icon: 'scissors' },
+  { id: 'barbe', name: 'Barbe', icon: 'beard' },
+  { id: 'locks', name: 'Locks', icon: 'locks' },
+  { id: 'tresses', name: 'Tresses et twists', icon: 'braid' },
+  { id: 'couleur', name: 'Couleur et soins', icon: 'drop' },
 ];
-
-export const EXTRAS = [
-  { id: 'barbe', name: 'Barbe', price: 1000, dur: 20, icon: 'beard' },
-  { id: 'contours', name: 'Contours', price: 500, dur: 10, icon: 'clipper' },
-  { id: 'soin', name: 'Soin barbe', price: 1000, dur: 10, icon: 'beard' },
-  { id: 'produit', name: 'Cire coiffante', price: 3000, dur: 0, icon: 'combo' },
+export const CATALOG = [
+  { id: 'coupe', fam: 'coupes', name: 'Coupe homme', price: 2000, dur: 30, icon: 'scissors', desc: 'Tondeuse et ciseaux, finitions comprises', poster: true },
+  { id: 'degrade', fam: 'coupes', name: 'Dégradé', price: 2500, dur: 35, icon: 'clipper', desc: 'Bas, moyen ou haut, contours nets' },
+  { id: 'cb', fam: 'coupes', name: 'Coupe + barbe', price: 3000, dur: 40, icon: 'combo', desc: 'La coupe et la barbe taillée' },
+  { id: 'crane', fam: 'coupes', name: 'Crâne rasé', price: 1500, dur: 20, icon: 'clipper', desc: 'Rasé à la lame ou à la tondeuse' },
+  { id: 'enfant', fam: 'coupes', name: 'Coupe enfant', price: 1000, dur: 20, icon: 'kid', desc: 'Jusqu\'à 12 ans', poster: true },
+  { id: 'barbe', fam: 'barbe', name: 'Barbe', price: 1000, dur: 20, icon: 'beard', desc: 'Taille et contours' },
+  { id: 'rasage', fam: 'barbe', name: 'Rasage complet', price: 1500, dur: 20, icon: 'beard', desc: 'À la lame, serviette chaude' },
+  { id: 'contours', fam: 'barbe', name: 'Contours', price: 500, dur: 10, icon: 'clipper', desc: 'Ligne du front, nuque et barbe' },
+  { id: 'soin', fam: 'barbe', name: 'Soin barbe', price: 1000, dur: 10, icon: 'drop', desc: 'Huile et baume' },
+  { id: 'locks', fam: 'locks', name: 'Création de locks', price: 15000, from: true, dur: 180, icon: 'locks', desc: 'Selon la longueur et l\'épaisseur' },
+  { id: 'retwist', fam: 'locks', name: 'Entretien de locks', price: 5000, from: true, dur: 90, icon: 'locks', desc: 'Retwist des racines' },
+  { id: 'lockscol', fam: 'locks', name: 'Couleur sur locks', price: 7000, from: true, dur: 90, icon: 'drop', desc: 'Pointes ou totale' },
+  { id: 'nattes', fam: 'tresses', name: 'Nattes plaquées', price: 3000, from: true, dur: 60, icon: 'braid', desc: 'Selon le modèle' },
+  { id: 'twists', fam: 'tresses', name: 'Twists', price: 5000, from: true, dur: 90, icon: 'braid', desc: 'Vanilles sur cheveux naturels' },
+  { id: 'teinture', fam: 'couleur', name: 'Teinture noire', price: 3000, dur: 40, icon: 'drop', desc: 'Raviver la couleur' },
+  { id: 'deco', fam: 'couleur', name: 'Décoloration', price: 5000, from: true, dur: 60, icon: 'drop', desc: 'Blond, platine ou couleur' },
+  { id: 'shampoing', fam: 'couleur', name: 'Shampoing', price: 500, dur: 10, icon: 'drop', desc: 'Avant ou après la coupe' },
+  { id: 'produit', fam: 'couleur', name: 'Cire coiffante', price: 3000, dur: 0, icon: 'combo', desc: 'Produit à emporter' },
 ];
+export const SERVICES = CATALOG;
+export const EXTRAS = CATALOG.filter((s) => ['barbe', 'contours', 'soin', 'shampoing', 'teinture', 'produit'].includes(s.id));
+export const priceOf = (state, s) => (state && state.prices && state.prices[s.id] != null ? state.prices[s.id] : s.price);
+export const item = (state, s) => ({ id: s.id, name: s.name, price: priceOf(state, s), dur: s.dur, icon: s.icon });
 
 // Photos : Unsplash, en attendant celles du salon (avec l'accord des coiffeurs).
 export const photo = (id, w = 400) => `https://images.unsplash.com/photo-${id}?w=${w}&q=80&auto=format&fit=crop`;
@@ -33,9 +50,8 @@ export const METHODS = [
   { id: 'mtn', name: 'MTN MoMo' },
 ];
 
-const S = Object.fromEntries(SERVICES.map((s) => [s.id, s]));
-const E = Object.fromEntries(EXTRAS.map((s) => [s.id, s]));
-const it = (...ids) => ids.map((id) => ({ ...(S[id] || E[id]) }));
+const S = Object.fromEntries(CATALOG.map((s) => [s.id, s]));
+const it = (...ids) => ids.map((id) => item(null, S[id]));
 const hm = (h, m) => h * 60 + m;
 
 function paid(n, items, method, at, barber) {
@@ -45,7 +61,7 @@ function paid(n, items, method, at, barber) {
 export function seed(scenario = 'live', resetAt = Date.now()) {
   const appts = [{ id: 'herve', name: 'Hervé', items: it('cb'), barber: 'ib', at: hm(16, 30) }];
   if (scenario === 'morning') {
-    return { v: 1, scenario, startMin: hm(8, 30), resetAt, tickets: [], appts, undo: {}, closure: null };
+    return { v: 1, scenario, startMin: hm(8, 30), resetAt, tickets: [], appts, undo: {}, closure: null, prices: {} };
   }
   const tickets = [
     paid(1, it('cb'), 'cash', hm(9, 10), 'ib'),
@@ -67,7 +83,7 @@ export function seed(scenario = 'live', resetAt = Date.now()) {
     { n: 17, name: 'Arnaud', items: it('barbe'), pref: 'se', status: 'waiting', created: hm(15, 12) },
     { n: 18, name: '', items: it('enfant'), pref: 'any', status: 'waiting', created: hm(15, 15) },
   ];
-  return { v: 1, scenario, startMin: hm(15, 20), resetAt, tickets, appts, undo: {}, closure: null };
+  return { v: 1, scenario, startMin: hm(15, 20), resetAt, tickets, appts, undo: {}, closure: null, prices: {} };
 }
 
 // Riviera Palmeraie : chiffres fictifs, figés pour la comparaison.

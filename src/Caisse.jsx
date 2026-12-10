@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import { useStore } from './store.jsx';
-import { SERVICES, BARBERS, METHODS, METHOD_STYLE, SCENES, FOND, plan, total, label, who, barberName, money, clock, duration, dayStats, roundUp5 } from './data.js';
+import { CATALOG, item, priceOf, BARBERS, METHODS, METHOD_STYLE, SCENES, FOND, plan, total, label, who, barberName, money, clock, duration, dayStats, roundUp5 } from './data.js';
 import { Ic, Logo, NetBadge, Ring, Sheet, useToast, Nav, buzz, today } from './ui.jsx';
+import { CatalogList } from './Carte.jsx';
 
 const chez = (n) => (/^[AEIOUYÉH]/i.test(n) ? "d'" + n : 'de ' + n);
 export const ticketUrl = (n) => `${location.origin}${location.pathname}#ticket-${n}`;
@@ -91,7 +92,7 @@ export default function Caisse() {
           {waiting.slice(1).map((t) => (
             <div key={t.n} className="q">
               <div className="no">{t.n}</div>
-              <div className="t"><b>{who(t)}</b><span>{label(t)} · {t.pref === 'any' ? 'premier libre' : 'demande ' + barberName(t.pref)}</span></div>
+              <div className="t"><b>{who(t)}{t.src === 'qr' && <span className="chip" style={{ height: 20, fontSize: 10, marginLeft: 6, verticalAlign: 2 }}>par QR</span>}</b><span>{label(t)} · {t.pref === 'any' ? 'premier libre' : 'demande ' + barberName(t.pref)}</span></div>
               <div className="h">{clock(p.eta[t.n].at)}<span>attend {Math.max(0, Math.round(now - t.created))} min</span></div>
             </div>
           ))}
@@ -101,7 +102,7 @@ export default function Caisse() {
 
       <Nav items={[
         { icon: 'home', label: 'Caisse', on: true, onClick: () => window.scrollTo({ top: 0, behavior: 'smooth' }) },
-        { icon: 'ticket', label: 'Ticket client', onClick: () => nx && setSheet({ k: 'ticket', n: nx.n }) },
+        { icon: 'book', label: 'La carte (QR de l\'entrée)', onClick: () => setSheet({ k: 'carte' }) },
         { icon: 'plus', label: 'Nouveau client', plus: true, onClick: () => setSheet({ k: 'new' }) },
         { icon: 'chart', label: 'Clôture de caisse', onClick: () => setSheet({ k: 'close' }) },
         { icon: 'swap', label: 'Changer de poste', onClick: () => (location.hash = 'accueil') },
@@ -109,6 +110,7 @@ export default function Caisse() {
 
       <Sheet open={sheet?.k === 'pay'} onClose={close}><PaySheet n={sheet?.n} done={(t, m) => { close(); toast('Encaissé', `Nº ${t.n} · ${money(total(t))} F · ${m}`); }} /></Sheet>
       <Sheet open={sheet?.k === 'new'} onClose={close}><NewSheet p={p} done={(n, at) => { toast(`Nº ${n} ajouté à la file`, `passe vers ${clock(at)}`); setSheet({ k: 'ticket', n }); }} /></Sheet>
+      <Sheet open={sheet?.k === 'carte'} onClose={close}><CarteSheet /></Sheet>
       <Sheet open={sheet?.k === 'ticket'} onClose={close}><TicketSheet n={sheet?.n} /></Sheet>
       <Sheet open={sheet?.k === 'close'} onClose={close}><CloseSheet done={(d) => { close(); toast('Caisse clôturée', d === 0 ? 'Récapitulatif envoyé au patron' : `Écart de ${d > 0 ? '+' : ''}${money(d)} F signalé au patron`); }} /></Sheet>
       <Sheet open={sheet?.k === 'finish'} onClose={close}><FinishSheet n={sheet?.n} barber={sheet?.barber} done={(t) => { close(); toast(`Nº ${t.n} terminé`, 'Il passe à « À encaisser »'); }} /></Sheet>
@@ -148,19 +150,16 @@ function PaySheet({ n, done }) {
 function NewSheet({ p, done }) {
   const { state, dispatch, now } = useStore();
   const [svc, setSvc] = useState(null);
+  const [fam, setFam] = useState('coupes');
   const [bar, setBar] = useState('any');
   const N = state.tickets.reduce((m, t) => Math.max(m, t.n), 0) + 1;
   const ends = Object.fromEntries(BARBERS.map((b) => [b.id, p.free[b.id]]));
   const pick = bar === 'any' ? Object.keys(ends).reduce((a, b) => (ends[b] < ends[a] ? b : a)) : bar;
   const at = Math.max(now, ends[pick]);
+  const s = CATALOG.find((x) => x.id === svc);
   return (<>
     <h3>Nouveau client <span style={{ color: 'var(--accT)' }}>· Nº {N}</span></h3><div className="sub">La prestation, puis le coiffeur. C'est tout.</div>
-    <div className="lab">Prestation</div>
-    <div className="svc">{SERVICES.map((s) => (
-      <button type="button" key={s.id} className={'sv press' + (svc === s.id ? ' sel' : '')} onClick={() => { setSvc(s.id); buzz(); }}>
-        <div className="ic"><Ic name={s.icon} /></div><b>{s.name}</b><span>{money(s.price)} F</span>
-      </button>))}
-    </div>
+    <CatalogList compact sel={svc} onPick={(x) => { setSvc(x.id); buzz(); }} fam={fam} setFam={setFam} />
     <div className="lab">Coiffeur</div>
     <div className="pick">
       <button type="button" className={'pk press' + (bar === 'any' ? ' sel' : '')} onClick={() => setBar('any')}><div className="ph"><i><Ic name="user" /></i></div><b>Le 1er libre</b><span>auto</span></button>
@@ -168,9 +167,19 @@ function NewSheet({ p, done }) {
         <button type="button" key={b.id} className={'pk press' + (bar === b.id ? ' sel' : '')} onClick={() => { setBar(b.id); buzz(); }}><div className="ph"><img src={b.img} alt="" /></div><b>{b.name}</b><span>{clock(Math.max(now, ends[b.id]))}</span></button>
       ))}
     </div>
-    <button type="button" className="cta press" disabled={!svc} onClick={() => { dispatch({ type: 'add', name: '', items: [{ ...SERVICES.find((s) => s.id === svc) }], pref: bar }); done(N, at); }}>
-      {svc ? `Ajouter Nº ${N} · passe vers ${clock(at)}` : 'Choisir une prestation'}
+    <button type="button" className="cta press" disabled={!s} onClick={() => { dispatch({ type: 'add', name: '', items: [item(state, s)], pref: bar }); done(N, at); }}>
+      {s ? `Ajouter Nº ${N} · ${money(priceOf(state, s))} F · vers ${clock(at)}` : 'Choisir une prestation'}
     </button>
+  </>);
+}
+
+function CarteSheet() {
+  const url = `${location.origin}${location.pathname}#carte`;
+  return (<>
+    <h3>La carte, à l'entrée</h3><div className="sub">À imprimer près de la porte : le client voit les prix, choisit sa coupe et prend son ticket tout seul.</div>
+    <Qr text={url} />
+    <div className="lines">Il apparaît dans la file, marqué « par QR ».</div>
+    <a className="cta press" style={{ display: 'grid', placeItems: 'center', textDecoration: 'none' }} href="#carte" target="_blank" rel="noreferrer">Ouvrir la carte</a>
   </>);
 }
 

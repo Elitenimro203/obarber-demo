@@ -17,9 +17,9 @@ export function reducer(s, a) {
   const undo = (patch) => ({ ...(s.undo || {}), ...patch });
   switch (a.type) {
     case 'reset':
-      return seed(a.scenario, a.resetAt);
+      return { ...seed(a.scenario, a.resetAt), prices: (s && s.prices) || {} };
     case 'add':
-      return { ...s, tickets: [...s.tickets, { n: nextN(), name: a.name, items: a.items, pref: a.pref, status: 'waiting', created: now }] };
+      return { ...s, tickets: [...s.tickets, { n: nextN(), name: a.name, items: a.items, pref: a.pref, status: 'waiting', created: now, src: a.src || 'caisse' }] };
     case 'arrive': {
       const ap = s.appts.find((x) => x.id === a.id);
       if (!ap) return s;
@@ -57,6 +57,8 @@ export function reducer(s, a) {
     }
     case 'loyalty':
       return find(a.n) ? upd(a.n, () => ({ loyalty: a.value })) : s;
+    case 'price':
+      return { ...s, prices: { ...(s.prices || {}), [a.id]: Math.max(0, Math.round(a.price)) } };
     case 'close':
       return s.closure ? s : { ...s, closure: { at: now, ...a.data } };
     default:

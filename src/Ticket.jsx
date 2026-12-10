@@ -64,10 +64,7 @@ export default function Ticket({ n }) {
           </section>
         </>)}
 
-        <div className="sec"><h2>Les prix</h2><span>affichés au salon</span></div>
-        <section className="card" style={{ padding: '4px 16px' }}>
-          {[['Coupe homme', 2000], ['Coupe enfant', 1000], ['Barbe', 1000], ['Coupe + barbe', 3000]].map(([a, x]) => <div key={a} className="price"><span>{a}</span><b>{money(x)} F</b></div>)}
-        </section>
+        <a className="btn ghost press" href="#carte" style={{ marginTop: 22, textDecoration: 'none' }}><Ic name="book" /> Voir la carte et les prix</a>
         <div className="foot">Pas d'appli à installer · ce ticket expire ce soir<br />Espèces, Wave, Orange Money et MTN acceptés</div>
       </main>
       {toastNode}

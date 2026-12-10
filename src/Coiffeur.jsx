@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useStore } from './store.jsx';
-import { BARBERS, EXTRAS, SCENES, plan, total, label, who, money, clock, duration } from './data.js';
+import { BARBERS, EXTRAS, SCENES, item, priceOf, plan, total, label, who, money, clock, duration } from './data.js';
 import { Ic, Ring, Sheet, useToast, Nav, buzz, today, NetBadge } from './ui.jsx';
 
 export function ChoixCoiffeur() {
@@ -104,7 +104,7 @@ export default function Coiffeur({ id }) {
 }
 
 function DoneSheet({ t, id, done }) {
-  const { dispatch } = useStore();
+  const { state, dispatch } = useStore();
   return (<>
     <h3>Terminé <span style={{ color: 'var(--accT)' }}>· Nº {t.n}</span></h3><div className="sub">Vérifie la prestation, la caisse reçoit le reste.</div>
     <div className="lab">Prestation faite</div>
@@ -118,8 +118,8 @@ function DoneSheet({ t, id, done }) {
     <div className="lab">En plus</div>
     <div className="svc">
       {EXTRAS.map((x) => (
-        <button type="button" key={x.id} className="sv press" onClick={() => { dispatch({ type: 'addItem', n: t.n, item: { ...x } }); buzz(); }}>
-          <div className="ic"><Ic name="plus" /></div><b>{x.name}</b><span>{money(x.price)} F</span>
+        <button type="button" key={x.id} className="sv press" onClick={() => { dispatch({ type: 'addItem', n: t.n, item: item(state, x) }); buzz(); }}>
+          <div className="ic"><Ic name="plus" /></div><b>{x.name}</b><span>{money(priceOf(state, x))} F</span>
         </button>
       ))}
     </div>
