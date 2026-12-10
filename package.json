@@ -1,10 +1,11 @@
 {
   "name": "obarber-demo",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Démo O'Barber en direct",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
   },
   "keywords": [],
   "author": "",
@@ -17,5 +18,6 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.3",
     "vite": "^5.4.10"
-  }
+  },
+  "private": true
 }
