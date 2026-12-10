@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#120707">
+<title>O' Barber · Caisse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Caisse O' Barber, piste « Lumière de cape ».
+   Marque : mot-symbole condensé noir et blanc (Bebas Neue, au plus près du logo), rouge des capes en lumière d'ambiance et sur l'action principale.
+   Réf. : RedotPay (halo rouge, chiffres secondaires éteints), SQUIRE (cartes graphite, barres de temps). */
+:root{--bg:#090707;--ink:#F5F2EF;--mute:#A09797;--dim:#615858;--card:#161212;--card2:#211B1B;--line:rgba(255,255,255,.07);--red:#D7332A;--red2:#B9241C;--green:#5BC48A;
+ --ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.4,.5,1)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);overscroll-behavior:none}
+body{color:var(--ink);font:15px/1.35 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum"}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.app{max-width:440px;min-height:100svh;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px 110px;position:relative;
+ background:radial-gradient(130% 50% at 50% -10%,rgba(176,30,24,.62),rgba(96,14,12,.2) 55%,transparent 78%),var(--bg)}
+.press{transition:transform .18s var(--ease),opacity .18s}.press:active{transform:scale(.96);opacity:.85}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* En-tête */
+.top{display:flex;justify-content:space-between;align-items:center;padding-top:8px}
+.mark{font-family:"Bebas Neue";font-size:30px;line-height:1;letter-spacing:.02em}
+.where{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mute);margin-top:4px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(91,196,138,.5);animation:pulse 2.2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(91,196,138,0)}100%{box-shadow:0 0 0 0 rgba(91,196,138,0)}}
+.round{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid var(--line);display:grid;place-items:center;backdrop-filter:blur(12px)}
+
+/* Héros */
+.hero{text-align:center;margin-top:26px}
+.hero .k{font-size:13px;color:#D8C0BD}
+.big{font-family:"Bebas Neue";font-size:120px;line-height:.86;letter-spacing:.01em;margin-top:8px;text-shadow:0 8px 60px rgba(215,51,42,.35)}
+.big small{font-size:44px;color:#C9A9A5;letter-spacing:.02em}
+.hero .s{font-size:14px;color:var(--mute);margin-top:12px}
+.hero .s b{color:var(--ink);font-weight:500}
+
+/* Prochain client */
+.next{margin-top:20px;border-radius:24px;padding:14px;background:linear-gradient(160deg,rgba(215,51,42,.26),rgba(215,51,42,.07));border:1px solid rgba(215,51,42,.32);display:flex;align-items:center;gap:14px}
+.tk{width:58px;height:58px;border-radius:18px;background:rgba(0,0,0,.38);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.tk small{font-size:10px;color:#D8C0BD;line-height:1}
+.tk b{font-family:"Bebas Neue";font-size:30px;font-weight:400;line-height:1}
+.next .t{flex:1;min-width:0}
+.next .t b{display:block;font-weight:500;font-size:16px}
+.next .t span{color:#D8C0BD;font-size:13px}
+.next .h{text-align:right}
+.next .h b{display:block;font-family:"Bebas Neue";font-weight:400;font-size:28px;line-height:1}
+.next .h span{font-size:12px;color:#D8C0BD}
+
+/* Fauteuils */
+.chairs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;position:relative;overflow:hidden}
+.c.free{border-color:rgba(91,196,138,.35)}
+.av{width:36px;height:36px;border-radius:12px;background:linear-gradient(145deg,#3A2E2D,#231C1C);display:grid;place-items:center;font-weight:600;font-size:13px;color:#EADBD8;letter-spacing:.02em}
+.c .nm{font-weight:500;margin-top:10px}
+.c .st{font-size:12px;color:var(--mute);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c .mn{font-family:"Bebas Neue";font-size:34px;line-height:1;margin-top:10px}
+.c .mn small{font-family:Geist;font-size:12px;color:var(--mute)}
+.c.free .mn{color:var(--green);font-size:26px}
+.bar{height:4px;border-radius:2px;background:#2C2424;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ink);border-radius:2px;transition:width 1s linear}
+
+/* Sections et lignes */
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:24px 4px 10px}
+.sec h2{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.sec span{font-size:13px;color:var(--mute)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:2px 14px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);transition:opacity .35s var(--ease),transform .35s var(--ease),max-height .4s var(--ease),padding .4s var(--ease);max-height:90px}
+.row:last-child{border-bottom:0}
+.row.out{opacity:0;transform:translateX(30px);max-height:0;padding:0}
+.row.in{animation:rin .5s var(--spring)}
+@keyframes rin{from{opacity:0;transform:translateY(-10px) scale(.98)}}
+.no{width:40px;height:40px;border-radius:13px;background:var(--card2);display:grid;place-items:center;font-family:"Bebas Neue";font-size:21px;flex:none}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t span{color:var(--mute);font-size:13px}
+.row .r{text-align:right;flex:none}
+.row .r b{display:block;font-weight:600}
+.row .r span{color:var(--mute);font-size:12px}
+.pay{height:38px;padding:0 14px;border-radius:19px;background:var(--ink);color:#140D0D;font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px;flex:none}
+.empty{padding:18px 0;text-align:center;color:var(--mute);font-size:14px}
+
+/* Bouton principal */
+.dock{position:fixed;left:0;right:0;bottom:0;padding:16px 18px max(16px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 38%);z-index:5}
+.cta{max-width:404px;margin:0 auto;width:100%;height:62px;border-radius:31px;background:linear-gradient(180deg,#E03A30,var(--red2));display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;font-size:17px;color:#fff;
+ box-shadow:0 12px 40px rgba(215,51,42,.45),inset 0 1px 0 rgba(255,255,255,.28)}
+.cta em{font-style:normal;opacity:.75;font-weight:400}
+
+/* Feuilles du bas */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s;z-index:10;backdrop-filter:blur(2px)}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:440px;margin:0 auto;background:#141010;border-radius:28px 28px 0 0;border-top:1px solid var(--line);padding:10px 18px max(18px,env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .45s var(--ease);z-index:11}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:#3A3232;margin:0 auto 14px}
+.sheet h3{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.sheet .sub{color:var(--mute);font-size:14px;margin-top:2px}
+.amount{font-family:"Bebas Neue";font-size:76px;line-height:.9;text-align:center;margin:18px 0 4px}
+.amount small{font-size:28px;color:var(--dim)}
+.lines{color:var(--mute);font-size:14px;text-align:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.opt{height:58px;border-radius:16px;background:var(--card2);border:1.5px solid transparent;display:flex;align-items:center;gap:10px;padding:0 14px;font-weight:500;text-align:left;transition:border-color .2s,background .2s}
+.opt.sel{border-color:var(--ink);background:#2A2222}
+.opt .sw{width:22px;height:22px;border-radius:7px;flex:none}
+.opt .p{margin-left:auto;color:var(--mute);font-size:13px;font-weight:400;white-space:nowrap}
+#svcGrid .opt{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;height:62px}#svcGrid .opt .p{margin:0}
+.lab{font-size:13px;color:var(--mute);margin:18px 2px 0}
+.go{margin-top:18px;width:100%;height:60px;border-radius:30px;background:linear-gradient(180deg,#E03A30,var(--red2));color:#fff;font-weight:600;font-size:17px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28);transition:opacity .2s,transform .18s}
+.go:disabled{opacity:.35}
+.go:active:not(:disabled){transform:scale(.98)}
+
+/* Confirmation */
+.done{position:fixed;inset:0;display:grid;place-items:center;z-index:20;pointer-events:none}
+.done .b{background:rgba(20,16,16,.92);border:1px solid var(--line);border-radius:28px;padding:26px 30px;text-align:center;opacity:0;transform:scale(.9);transition:all .35s var(--spring);backdrop-filter:blur(16px)}
+.done.on .b{opacity:1;transform:none}
+.ck{width:64px;height:64px;border-radius:50%;background:var(--green);display:grid;place-items:center;margin:0 auto 12px}
+.ck svg{width:34px;height:34px;stroke:#0B1A12;stroke-width:3;fill:none;stroke-dasharray:40;stroke-dashoffset:40}
+.done.on .ck svg{animation:draw .45s .15s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.done b{display:block;font-size:18px}.done span{color:var(--mute);font-size:14px}
+.big b.tick{display:inline-block;animation:tick .5s var(--spring)}
+@keyframes tick{from{transform:translateY(-14px);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+ <symbol id="i-chair" viewBox="0 0 24 24"><path d="M7 11V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6M5 11h14v4H5zM8 15v6M16 15v6"/></symbol>
+</svg>
+
+<main class="app">
+ <header class="top">
+  <div><div class="mark">O’ BARBER</div><div class="where"><span class="dot"></span><span>M'Badon · <span id="clock">15 h 20</span></span></div></div>
+  <button class="round press" aria-label="Changer de poste"><svg class="i"><use href="#i-swap"/></svg></button>
+ </header>
+
+ <section class="hero">
+  <div class="k">En attente maintenant</div>
+  <div class="big" id="waitN"><b class="tick">3</b><small> clients</small></div>
+  <div class="s"><svg class="i" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"><use href="#i-phone"/></svg>Un client appelle ? Il passe <b id="callEta">vers 16 h 05</b></div>
+ </section>
+
+ <section class="next press" id="next"></section>
+ <section class="chairs" id="chairs"></section>
+
+ <div class="sec"><h2>À encaisser</h2><span id="payTot"></span></div>
+ <section class="list" id="payList"></section>
+
+ <div class="sec"><h2>Ensuite</h2><span>passage estimé</span></div>
+ <section class="list" id="waitList"></section>
+</main>
+
+<div class="dock"><button class="cta press" id="newBtn"><svg class="i" style="width:20px;height:20px"><use href="#i-plus"/></svg>Nouveau client <em id="nextNo">Nº 19</em></button></div>
+
+<div class="scrim" id="scrim"></div>
+
+<section class="sheet" id="paySheet" aria-label="Encaisser">
+ <div class="grab"></div>
+ <h3 id="payTitle">Nº 11 · Moussa</h3><div class="sub" id="paySub">Ibrahim</div>
+ <div class="amount" id="payAmt">5 500<small> FCFA</small></div>
+ <div class="lines" id="payLines">Coupe homme 3 500 · Barbe 2 000</div>
+ <div class="grid" id="methods"></div>
+ <button class="go" id="payGo" disabled>Choisir le moyen de paiement</button>
+</section>
+
+<section class="sheet" id="newSheet" aria-label="Nouveau client">
+ <div class="grab"></div>
+ <h3>Nouveau client <span style="color:var(--mute);font-weight:400" id="newNo">· Nº 19</span></h3>
+ <div class="sub">Deux touchers : la prestation, puis le coiffeur.</div>
+ <div class="lab">Prestation</div><div class="grid" id="svcGrid"></div>
+ <div class="lab">Coiffeur</div><div class="grid" id="barGrid"></div>
+ <button class="go" id="newGo" disabled>Choisir une prestation</button>
+</section>
+
+<div class="done" id="done"><div class="b"><div class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><b id="doneT">Encaissé</b><span id="doneS"></span></div></div>
+
+<script>
+// Données fictives de démonstration (mêmes prix que la démo en direct, à confirmer avec le salon).
+const SV={coupe:['Coupe homme',3500,30,'coupe'],cb:['Coupe + barbe',5500,40,'coupe + barbe'],degrade:['Dégradé',4000,35,'dégradé'],barbe:['Barbe',2000,20,'barbe'],enfant:['Coupe enfant',2500,20,'enfant']};
+const chez=n=>/^[AEIOUYÉH]/i.test(n)?"d'"+n:'de '+n;
+const BARB=[{id:'ib',name:'Ibrahim',ini:'IB'},{id:'ya',name:'Yao',ini:'YA'},{id:'se',name:'Serge',ini:'SE'}];
+const METH=[['cash','Espèces','#E8E2D9'],['wave','Wave','#1DC8F2'],['om','Orange Money','#FF7900'],['mtn','MTN MoMo','#FFCB05']];
+const T0=15*60+20, start=Date.now(), SPEED=12; // une minute de démo toutes les 5 s
+const now=()=>T0+(Date.now()-start)/1000*SPEED/60;
+let N=19;
+const S={
+ pay:[{n:11,name:'Moussa',items:[['Coupe homme',3500],['Barbe',2000]],b:'ib'},{n:12,name:'',items:[['Dégradé',4000]],b:'ya'}],
+ chair:{ib:{n:13,svc:'coupe',start:T0-18},ya:{n:14,svc:'degrade',start:T0-4},se:{n:15,svc:'coupe',start:T0-3}},
+ wait:[{n:16,name:'',svc:'coupe',pref:'any',at:T0-12},{n:17,name:'Arnaud',svc:'barbe',pref:'se',at:T0-8},{n:18,name:'',svc:'enfant',pref:'any',at:T0-5}]
+};
+const fmt=n=>n.toLocaleString('fr-FR').replace(/ | /g,' ');
+const hh=m=>{m=Math.round(m);return `${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`};
+const B=id=>BARB.find(b=>b.id===id);
+const $=id=>document.getElementById(id);
+const buzz=()=>navigator.vibrate&&navigator.vibrate(12);
+
+function freeAt(id){const c=S.chair[id];return c?c.start+SV[c.svc][2]:now()}
+function plan(){ // estime l'heure de passage de chaque client en attente
+ const f={};BARB.forEach(b=>f[b.id]=Math.max(freeAt(b.id),now()));
+ return S.wait.map(w=>{let id=w.pref;if(id==='any')id=Object.keys(f).sort((a,b)=>f[a]-f[b])[0];const t=f[id];f[id]=t+SV[w.svc][2];return {...w,eta:t,b:id}});
+}
+function render(){
+ const t=now(); $('clock').textContent=hh(t);
+ const p=plan();
+ // héros
+ const wn=$('waitN'),cur=wn.querySelector('b');if(cur.textContent!=String(S.wait.length)){wn.innerHTML=`<b class="tick">${S.wait.length}</b><small> ${S.wait.length>1?'clients':'client'}</small>`}
+ const f=BARB.map(b=>Math.max(freeAt(b.id),t));p.forEach(x=>{});const last=p.length?Math.max(...p.map(x=>x.eta+SV[x.svc][2])):Math.min(...f);
+ $('callEta').textContent='vers '+hh(Math.ceil(Math.min(last,...BARB.map(b=>{let e=Math.max(freeAt(b.id),t);p.filter(x=>x.b===b.id).forEach(x=>e=x.eta+SV[x.svc][2]);return e}))/5)*5);
+ // prochain
+ const nx=p[0];
+ $('next').innerHTML=nx?`<div class="tk"><small>Nº</small><b>${nx.n}</b></div><div class="t"><b>${nx.name||'Client de passage'}</b><span>${SV[nx.svc][0]} · fauteuil ${chez(B(nx.b).name)}</span></div><div class="h"><b>${hh(nx.eta)}</b><span>${nx.eta-t<1?'maintenant':'dans '+Math.ceil(nx.eta-t)+' min'}</span></div>`
+  :`<div class="tk"><small>Nº</small><b>–</b></div><div class="t"><b>Personne en attente</b><span>Le prochain client passe tout de suite</span></div>`;
+ // fauteuils
+ $('chairs').innerHTML=BARB.map(b=>{const c=S.chair[b.id];if(!c)return `<div class="c free"><div class="av">${b.ini}</div><div class="nm">${b.name}</div><div class="st">Fauteuil libre</div><div class="mn">Libre</div><div class="bar"><i style="width:0"></i></div></div>`;
+  const d=SV[c.svc][2],left=Math.max(0,c.start+d-t),pc=Math.min(100,(t-c.start)/d*100);
+  return `<div class="c"><div class="av">${b.ini}</div><div class="nm">${b.name}</div><div class="st">Nº ${c.n} · ${SV[c.svc][3]}</div><div class="mn">${Math.ceil(left)}<small> min</small></div><div class="bar"><i style="width:${pc}%"></i></div></div>`}).join('');
+ // à encaisser
+ const tot=S.pay.reduce((a,x)=>a+x.items.reduce((s,i)=>s+i[1],0),0);$('payTot').textContent=S.pay.length?fmt(tot)+' FCFA':'';
+ renderList('payList',S.pay,x=>`<div class="no">${x.n}</div><div class="t"><b>${x.name||'Client de passage'}</b><span>${x.items.map(i=>i[0]).join(' + ')} · ${B(x.b).name}</span></div><button class="pay press" data-pay="${x.n}" aria-label="Encaisser">${fmt(x.items.reduce((s,i)=>s+i[1],0))}<svg class="i" style="width:16px;height:16px"><use href="#i-arrow"/></svg></button>`,'Tout est encaissé.');
+ renderList('waitList',p.slice(1),x=>`<div class="no">${x.n}</div><div class="t"><b>${x.name||'Client de passage'}</b><span>${SV[x.svc][0]} · ${x.pref==='any'?'premier libre':'demande '+B(x.pref).name}</span></div><div class="r"><b>${hh(x.eta)}</b><span>attend ${Math.max(0,Math.round(t-x.at))} min</span></div>`,'Personne après le prochain.');
+}
+const seen={};
+function renderList(id,arr,tpl,empty){
+ const el=$(id);const keys=arr.map(x=>x.n);
+ [...el.querySelectorAll('.row')].forEach(r=>{if(!keys.includes(+r.dataset.n)&&!r.classList.contains('out')){r.classList.add('out');setTimeout(()=>r.remove(),420)}});
+ el.querySelector('.empty')?.remove();
+ arr.forEach((x,i)=>{let r=el.querySelector(`.row[data-n="${x.n}"]:not(.out)`);const h=tpl(x);
+  if(!r){r=document.createElement('div');r.className='row'+(seen[id+x.n]===undefined&&Object.keys(seen).length?' in':'');r.dataset.n=x.n;r.innerHTML=h;const live=[...el.querySelectorAll('.row:not(.out)')];live[i]?el.insertBefore(r,live[i]):el.appendChild(r)}
+  else if(r.innerHTML!==h)r.innerHTML=h;seen[id+x.n]=1});
+ if(!arr.length&&!el.querySelector('.row:not(.out)'))el.insertAdjacentHTML('beforeend',`<div class="empty">${empty}</div>`);
+}
+// moteur : fin de prestation, client suivant installé
+function tick(){const t=now();
+ BARB.forEach(b=>{const c=S.chair[b.id];if(c&&t>=c.start+SV[c.svc][2]){S.pay.push({n:c.n,name:c.name||'',items:[[SV[c.svc][0],SV[c.svc][1]]],b:b.id});S.chair[b.id]=null}
+  if(!S.chair[b.id]){const i=S.wait.findIndex(w=>w.pref===b.id||w.pref==='any');if(i>-1){const w=S.wait.splice(i,1)[0];S.chair[b.id]={n:w.n,name:w.name,svc:w.svc,start:t}}}});
+ render()}
+setInterval(tick,1000);
+// feuilles
+let cur=null,meth=null,svc=null,bar='any';
+function open(id){$('scrim').classList.add('on');$(id).classList.add('on');cur=id;buzz()}
+function close(){$('scrim').classList.remove('on');document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'));cur=null}
+$('scrim').onclick=close;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pay]');if(!b)return;const x=S.pay.find(p=>p.n==b.dataset.pay);meth=null;
+ $('payTitle').textContent=`Nº ${x.n} · ${x.name||'Client de passage'}`;$('paySub').textContent=B(x.b).name;
+ $('payAmt').innerHTML=fmt(x.items.reduce((s,i)=>s+i[1],0))+'<small> FCFA</small>';$('payLines').textContent=x.items.map(i=>i[0]+' '+fmt(i[1])).join(' · ');
+ $('methods').innerHTML=METH.map(m=>`<button class="opt press" data-m="${m[0]}"><span class="sw" style="background:${m[2]}"></span>${m[1]}</button>`).join('');
+ $('payGo').disabled=true;$('payGo').textContent='Choisir le moyen de paiement';$('payGo').dataset.n=x.n;open('paySheet')});
+$('methods').onclick=e=>{const o=e.target.closest('.opt');if(!o)return;meth=o.dataset.m;$('methods').querySelectorAll('.opt').forEach(b=>b.classList.toggle('sel',b===o));buzz();
+ $('payGo').disabled=false;$('payGo').textContent='Valider · '+METH.find(m=>m[0]===meth)[1]};
+$('payGo').onclick=()=>{const n=+$('payGo').dataset.n;const x=S.pay.find(p=>p.n===n);S.pay=S.pay.filter(p=>p.n!==n);close();
+ flash('Encaissé',`${fmt(x.items.reduce((s,i)=>s+i[1],0))} FCFA · ${METH.find(m=>m[0]===meth)[1]}`);render()};
+$('newBtn').onclick=()=>{svc=null;bar='any';$('newNo').textContent='· Nº '+N;
+ $('svcGrid').innerHTML=Object.entries(SV).map(([k,v])=>`<button class="opt press" data-s="${k}">${v[0]}<span class="p">${fmt(v[1])}</span></button>`).join('');
+ $('barGrid').innerHTML=[['any','Premier libre']].concat(BARB.map(b=>[b.id,b.name])).map(([k,v])=>`<button class="opt press${k==='any'?' sel':''}" data-b="${k}">${v}</button>`).join('');
+ upd();open('newSheet')};
+function upd(){const g=$('newGo');if(!svc){g.disabled=true;g.textContent='Choisir une prestation';return}
+ const tmp=S.wait.slice();S.wait.push({n:N,svc,pref:bar,at:now()});const e=plan().find(x=>x.n===N);S.wait=tmp;
+ g.disabled=false;g.textContent=`Ajouter Nº ${N} · passe vers ${hh(e.eta)}`}
+$('svcGrid').onclick=e=>{const o=e.target.closest('.opt');if(!o)return;svc=o.dataset.s;$('svcGrid').querySelectorAll('.opt').forEach(b=>b.classList.toggle('sel',b===o));buzz();upd()};
+$('barGrid').onclick=e=>{const o=e.target.closest('.opt');if(!o)return;bar=o.dataset.b;$('barGrid').querySelectorAll('.opt').forEach(b=>b.classList.toggle('sel',b===o));buzz();upd()};
+$('newGo').onclick=()=>{S.wait.push({n:N,name:'',svc,pref:bar,at:now()});const e=plan().find(x=>x.n===N);close();flash(`Nº ${N} ajouté`,`passe vers ${hh(e.eta)}`);N++;$('nextNo').textContent='Nº '+N;render()};
+function flash(a,b){$('doneT').textContent=a;$('doneS').textContent=b;const d=$('done');d.classList.remove('on');void d.offsetWidth;d.classList.add('on');buzz();setTimeout(()=>d.classList.remove('on'),1400)}
+render();
+</script>
+</body></html>
