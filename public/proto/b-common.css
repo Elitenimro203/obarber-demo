@@ -1,0 +1,39 @@
+/* Tableau des passages. Réf. : STAY (tableau à volets type gare, Duy Linh Tran), Dropset (cartes graphite à onglet, compteurs ronds). */
+:root{--ink:#EDEBE6;--mute:#8F8F93;--card:#151517;--card2:#1C1C1F;--line:#26262A;--red:#D23A2D;--green:#5BC48A;--amber:#E8B04A}
+*{box-sizing:border-box;margin:0}
+html,body{background:#0A0A0B}
+body{color:var(--ink);font:15px/1.35 Barlow,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum"}
+.ph{max-width:430px;min-height:100svh;margin:0 auto;padding:max(52px,env(safe-area-inset-top)) 16px 20px;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mute)}
+.top b{color:var(--ink);font-weight:600}
+.chip{height:36px;padding:0 14px;border-radius:12px;background:var(--card2);display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink)}
+h1{font-family:"Barlow Condensed";font-weight:600;font-size:40px;line-height:1;margin-top:18px;letter-spacing:.005em}
+h1 span{color:var(--mute);font-weight:400}
+.board{margin-top:14px;background:#050506;border-radius:16px;padding:10px;border:1px solid #1d1d20;box-shadow:inset 0 2px 12px rgba(0,0,0,.8)}
+.bh{display:grid;grid-template-columns:56px 1fr 92px;gap:10px;padding:2px 4px 8px;font-size:11px;color:#6d6d72;letter-spacing:.04em}
+.br{display:grid;grid-template-columns:56px 1fr 92px;gap:10px;align-items:center;padding:7px 4px;border-top:1px solid #151517}
+.br .who b{display:block;font-weight:600;font-size:15px}
+.br .who small{color:var(--mute);font-size:12.5px}
+.tiles{display:flex;gap:2px}
+.f{position:relative;width:22px;height:32px;border-radius:4px;background:linear-gradient(#202023 0 50%,#1a1a1d 50%);color:#F2EFE8;font:600 24px/32px "Barlow Condensed";text-align:center;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 2px 3px rgba(0,0,0,.6)}
+.f::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#050506}
+.f.sp{width:8px;background:none;box-shadow:none}.f.sp::after{display:none}
+.f.amber{color:var(--amber)}.f.green{color:var(--green)}
+.st{font-size:11px;font-weight:600;letter-spacing:.06em;margin-top:4px}
+.st.go{color:var(--green)}.st.wait{color:var(--amber)}
+.folders{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.fd{position:relative;background:var(--card2);border-radius:4px 14px 14px 14px;padding:12px 10px 12px;margin-top:8px}
+.fd::before{content:"";position:absolute;left:0;top:-8px;width:46%;height:10px;background:var(--card2);border-radius:8px 10px 0 0}
+.ring{width:46px;height:46px;border-radius:50%;border:1.5px solid #3a3a3f;display:flex;align-items:center;justify-content:center;font:600 20px "Barlow Condensed"}
+.fd .nm{font-weight:600;margin-top:10px}
+.fd small{color:var(--mute);font-size:12.5px;display:block}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 8px}
+.sec h2{font:600 22px "Barlow Condensed"}
+.sec span{color:var(--mute);font-size:14px}
+.pay{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:12px;margin-bottom:6px}
+.pay .t{flex:1}.pay .t b{display:block;font-weight:600}.pay .t small{color:var(--mute);font-size:13px}
+.pay .amt{font:600 24px "Barlow Condensed"}
+.pay .go{height:36px;padding:0 14px;border-radius:10px;background:var(--ink);color:#0A0A0B;font-weight:600;display:flex;align-items:center}
+.cta{margin-top:auto;padding-top:16px;position:sticky;bottom:0;padding-bottom:max(8px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#0A0A0B 40%)}
+.cta a{height:58px;border-radius:16px;background:var(--red);display:flex;align-items:center;justify-content:space-between;padding:0 20px;color:#fff;text-decoration:none;font-weight:600;font-size:17px}
+.cta a span{font:600 26px "Barlow Condensed"}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A0B"><title>Tableau des passages · Patron</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="b-common.css"></head><body><div class="ph">
+<style>.money{margin-top:12px}.money .f{width:40px;height:62px;font-size:50px;line-height:62px;border-radius:6px}.money .f.sp{width:12px}
+.cmp{display:flex;gap:10px;align-items:center;margin-top:10px;color:var(--mute);font-size:14px}.cmp b{color:var(--green);font-weight:600}
+.bars .r{display:grid;grid-template-columns:70px 1fr 64px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.bars .r:first-child{border:0}.bars .tr{height:10px;border-radius:5px;background:#1f1f22;overflow:hidden}.bars .tr i{display:block;height:100%;background:var(--ink);border-radius:5px}
+.bars .v{text-align:right;font:600 20px "Barlow Condensed"}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duo .fd .v{font:600 34px "Barlow Condensed";margin-top:6px}.duo .fd .v small{display:inline;font:400 14px Barlow;color:var(--mute)}</style>
+<div class="top"><span class="chip">M'Badon ▾</span><span><b style="color:var(--green)">●</b> En direct · 15 h 20</span></div>
+<h1 style="margin-top:22px">Encaissé aujourd'hui</h1>
+<div class="board money"><div class="tiles"><span class="f ">5</span><span class="f ">2</span><span class="f sp"></span><span class="f ">5</span><span class="f ">0</span><span class="f ">0</span></div><div class="cmp">FCFA · <b>+22 %</b> sur mercredi dernier à la même heure</div></div>
+<div class="duo" style="margin-top:6px">
+<div class="fd"><small>Clients servis</small><div class="v">10 <small>· panier 5 250</small></div></div>
+<div class="fd"><small>Attente à l'accueil</small><div class="v">14 <small>min · 3 clients</small></div></div>
+</div>
+<div class="sec"><h2>Par coiffeur</h2><span>FCFA</span></div>
+<div class="bars">
+<div class="r"><b>Ibrahim</b><div class="tr"><i style="width:100%"></i></div><div class="v">20 500</div></div>
+<div class="r"><b>Yao</b><div class="tr"><i style="width:100%"></i></div><div class="v">20 500</div></div>
+<div class="r"><b>Serge</b><div class="tr"><i style="width:56%"></i></div><div class="v">11 500</div></div>
+</div>
+<div class="cta"><a href="#">Comparer avec Riviera Palmeraie <span>→</span></a></div>
+<script src="b-flap.js"></script></div></body></html>

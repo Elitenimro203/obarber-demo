@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0606">
+<title>Lumière de cape · Patron</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#F4F1EE;--mute:#9C9494;--dim:#5E5757;--card:#171313;--card2:#1F1A1A;--line:rgba(255,255,255,.07);--red:#D7332A;--green:#5BC48A}
+*{box-sizing:border-box;margin:0}
+html,body{background:#090707}
+body{color:var(--ink);font:15px/1.35 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum"}
+.ph{max-width:430px;min-height:100svh;margin:0 auto;padding:max(52px,env(safe-area-inset-top)) 18px 20px;display:flex;flex-direction:column;
+ background:radial-gradient(120% 55% at 50% -8%,rgba(170,28,24,.55),rgba(90,14,12,.18) 55%,transparent 75%),#090707}
+.top{display:flex;justify-content:space-between;align-items:center}
+.sel{height:38px;padding:0 14px;border-radius:19px;background:rgba(255,255,255,.08);border:1px solid var(--line);display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500}
+.live{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:7px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(91,196,138,.18);animation:p 2s infinite}
+@keyframes p{50%{box-shadow:0 0 0 7px rgba(91,196,138,0)}}
+.hero{text-align:center;margin-top:30px}
+.hero .k{font-size:13px;color:var(--mute)}
+.hero .n{font-size:68px;font-weight:600;letter-spacing:-.045em;line-height:1;margin-top:8px}
+.hero .n span{color:var(--dim);font-weight:400;font-size:28px;letter-spacing:-.01em}
+.pill{display:inline-flex;gap:6px;align-items:center;margin-top:14px;height:30px;padding:0 12px;border-radius:15px;background:rgba(91,196,138,.12);color:var(--green);font-size:13px;font-weight:500}
+.pill span{color:var(--mute);font-weight:400}
+.big{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 16px 16px 18px;display:flex;align-items:stretch;gap:14px}
+.big .t{flex:1}
+.big .k{font-size:13px;color:var(--mute)}
+.big .v{font-size:44px;font-weight:600;letter-spacing:-.03em;line-height:1;margin-top:12px}
+.big .v small{font-size:15px;color:var(--mute);font-weight:400;letter-spacing:0}
+.big .vs{font-size:13px;color:var(--mute);margin-top:8px}
+.vbar{width:6px;border-radius:3px;background:#2B2424;position:relative}
+.vbar i{position:absolute;left:0;right:0;bottom:0;height:72%;border-radius:3px;background:var(--ink)}
+.vbar em{position:absolute;left:-2px;right:-2px;bottom:58%;height:2px;background:var(--mute);font-style:normal}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.d{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
+.d .k{font-size:13px;color:var(--mute)}
+.d .v{font-size:28px;font-weight:600;letter-spacing:-.02em;margin-top:22px}
+.d .v small{font-size:13px;color:var(--mute);font-weight:400}
+.bar{height:4px;border-radius:2px;background:#2B2424;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:20px 4px 8px}
+.sec h2{font-size:17px;font-weight:600}
+.sec span{font-size:13px;color:var(--mute)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 14px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.av{width:38px;height:38px;border-radius:12px;background:#2A2323;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;color:#E9DCDA}
+.row .t{flex:1}
+.row .t b{display:block;font-weight:500}
+.row .t small{color:var(--mute);font-size:13px}
+.row .r{text-align:right;font-weight:600;font-size:16px}
+.row .r small{display:block;color:var(--mute);font-size:12px;font-weight:400}
+.cta{margin-top:auto;padding-top:18px;position:sticky;bottom:0;padding-bottom:max(8px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#090707 40%)}
+.cta a{height:60px;border-radius:30px;background:var(--red);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:17px;color:#fff;text-decoration:none;box-shadow:0 10px 40px rgba(215,51,42,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+</style></head><body><div class="ph">
+<div class="top"><div class="sel">M'Badon ▾</div><div class="live"><i></i>En direct · 15 h 20</div></div>
+<div class="hero"><div class="k">Encaissé aujourd'hui</div><div class="n">52 500<span> FCFA</span></div>
+<div class="pill">↑ 22 % <span>sur mercredi dernier à 15 h 20</span></div></div>
+
+<div class="big"><div class="t"><div class="k">Clients servis</div><div class="v">10<small> sur 13 mercredi dernier</small></div><div class="vs">3 encore en attente · panier moyen 5 250</div></div><div class="vbar"><i></i><em></em></div></div>
+
+<div class="duo">
+ <div class="d"><div class="k">Attente moyenne</div><div class="v">14<small> min</small></div><div class="bar"><i style="width:47%"></i></div></div>
+ <div class="d"><div class="k">Fauteuils occupés</div><div class="v">3<small> sur 3</small></div><div class="bar"><i style="width:100%"></i></div></div>
+</div>
+
+<div class="sec"><h2>Par coiffeur</h2><span>en ce moment</span></div>
+<div class="list">
+ <div class="row"><div class="av">IB</div><div class="t"><b>Ibrahim</b><small>Nº 13 · coupe · libre à 15 h 32</small></div><div class="r">20 500<small>4 clients</small></div></div>
+ <div class="row"><div class="av">YA</div><div class="t"><b>Yao</b><small>Nº 14 · dégradé · libre à 15 h 51</small></div><div class="r">20 500<small>4 clients</small></div></div>
+ <div class="row"><div class="av">SE</div><div class="t"><b>Serge</b><small>Nº 15 · coupe · libre à 15 h 47</small></div><div class="r">11 500<small>2 clients</small></div></div>
+</div>
+<div class="cta"><a href="#">Comparer avec Riviera Palmeraie</a></div>
+</div></body></html>
