@@ -6,21 +6,40 @@ import { Ic, useToast, buzz } from './ui.jsx';
 const durTxt = (d) => (d >= 60 ? `${Math.floor(d / 60)} h${d % 60 ? ' ' + String(d % 60).padStart(2, '0') : ''}` : `${d} min`);
 
 // Liste de la carte, partagée par le client, la caisse, le coiffeur et le patron.
-export function CatalogList({ sel, onPick, fam, setFam, compact, right }) {
+export function CatalogList({ sel, onPick, fam, setFam, compact, right, grid }) {
   const { state } = useStore();
   const list = CATALOG.filter((s) => s.fam === fam);
+  const fams = <div className="fams">{FAMILIES.map((f) => (
+    <button type="button" key={f.id} className={'fam press' + (fam === f.id ? ' on' : '')} onClick={() => { setFam(f.id); buzz(); }}><Ic name={f.icon} size={16} />{f.name}</button>
+  ))}</div>;
+  const price = (s, p) => <span className="pr">{s.from && <small className="from">dès</small>}{money(p)}<small> F</small></span>;
+  if (grid) return (<>
+    {fams}
+    <div className="pgrid" key={fam}>
+      {list.map((s, i) => {
+        const p = priceOf(state, s);
+        return (
+          <button type="button" key={s.id} style={{ animationDelay: i * 50 + 'ms' }} className={'pc press' + (sel === s.id ? ' sel' : '') + (s.img ? '' : ' noimg')} onClick={() => onPick && onPick(s)}>
+            {s.img ? <img src={s.img} alt={s.name} loading="lazy" onError={(e) => { e.currentTarget.parentNode.classList.add('noimg'); e.currentTarget.remove(); }} /> : null}
+            <span className="ic"><Ic name={s.icon} size={30} /></span>
+            <span className="ok"><Ic name="check" size={16} /></span>
+            <span className="tag">{price(s, p)}</span>
+            <span className="t"><b>{s.name}</b><em>{durTxt(s.dur)}{s.poster ? ' · prix affiché' : ''}</em></span>
+          </button>
+        );
+      })}
+    </div>
+  </>);
   return (<>
-    <div className="fams">{FAMILIES.map((f) => (
-      <button type="button" key={f.id} className={'fam press' + (fam === f.id ? ' on' : '')} onClick={() => { setFam(f.id); buzz(); }}><Ic name={f.icon} size={16} />{f.name}</button>
-    ))}</div>
+    {fams}
     <div className={'cat' + (compact ? ' compact' : '')}>
       {list.map((s) => {
         const p = priceOf(state, s);
         return (
           <button type="button" key={s.id} className={'ci press' + (sel === s.id ? ' sel' : '')} onClick={() => onPick && onPick(s)}>
-            <span className="ic"><Ic name={s.icon} /></span>
+            <span className={'ic' + (s.img ? ' ph' : '')}>{s.img ? <img src={s.img} alt="" loading="lazy" /> : <Ic name={s.icon} />}</span>
             <span className="t"><b>{s.name}</b>{!compact && <span>{s.desc}</span>}<em>{durTxt(s.dur)}{s.poster ? ' · prix affiché au salon' : ''}</em></span>
-            {right ? right(s, p) : <span className="pr">{s.from && <small className="from">dès</small>}{money(p)}<small> F</small></span>}
+            {right ? right(s, p) : price(s, p)}
           </button>
         );
       })}
@@ -54,8 +73,8 @@ export default function Carte() {
           <img src={SCENES[4]} alt="" />
           <div className="tx"><span className="chip acc">{waiting} en attente</span> <span className="chip">1er fauteuil libre vers {clock(Math.max(now, Math.min(...Object.values(ends))))}</span><h1>Choisis ta <span>coupe</span>.</h1><div className="sub">Le prix est celui que tu paies. Pas de surprise.</div></div>
         </section>
-        <CatalogList sel={pick?.id} onPick={(s) => { setPick(s); buzz(); }} fam={fam} setFam={setFam} />
-        <p className="note">Prix des prestations à partir de : le coiffeur te confirme le prix avant de commencer.</p>
+        <CatalogList grid sel={pick?.id} onPick={(s) => { setPick(s); buzz(); }} fam={fam} setFam={setFam} />
+        <p className="note">Prix « dès » : le coiffeur te confirme le prix avant de commencer. Photos d'illustration.</p>
         <div style={{ height: pick ? 190 : 20 }} />
       </main>
       <div className={'choose' + (pick ? ' on' : '')}>
