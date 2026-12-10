@@ -12,7 +12,8 @@ export function CatalogList({ sel, onPick, fam, setFam, compact, right, grid }) 
   const fams = <div className="fams">{FAMILIES.map((f) => (
     <button type="button" key={f.id} className={'fam press' + (fam === f.id ? ' on' : '')} onClick={() => { setFam(f.id); buzz(); }}><Ic name={f.icon} size={16} />{f.name}</button>
   ))}</div>;
-  const price = (s, p) => <span className="pr">{s.from && <small className="from">dès</small>}{money(p)}<small> F</small></span>;
+  const groups = (p) => money(p).split(/\s/).map((g, i) => <span key={i} className={i ? 'gp' : ''}>{g}</span>);
+  const price = (s, p) => <span className="pr">{s.from && <small className="from">dès</small>}{groups(p)}<small> F</small></span>;
   if (grid) return (<>
     {fams}
     <div className="pgrid" key={fam}>
