@@ -105,3 +105,7 @@ export function Nav({ items }) {
 
 export const DAYS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
 export const today = () => DAYS[new Date().getDay()];
+
+export function Field({ label, hint, children }) {
+  return <label className="fld"><span>{label}</span>{children}{hint && <em>{hint}</em>}</label>;
+}

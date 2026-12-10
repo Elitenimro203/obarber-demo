@@ -31,7 +31,10 @@ export const CATALOG = [
   { id: 'produit', fam: 'couleur', name: 'Cire coiffante', price: 3000, dur: 0, icon: 'combo', desc: 'Produit à emporter' },
 ];
 export const SERVICES = CATALOG;
+// Copie figée de la carte type : sert à pré-remplir la carte d'un nouveau salon.
+export const CATALOG_TYPE = CATALOG.map((x) => ({ ...x }));
 export const EXTRAS = CATALOG.filter((s) => ['barbe', 'contours', 'soin', 'shampoing', 'teinture', 'produit'].includes(s.id));
+export const FAMILIES_ALL = FAMILIES.slice();
 export const priceOf = (state, s) => (state && state.prices && state.prices[s.id] != null ? state.prices[s.id] : s.price);
 export const item = (state, s) => ({ id: s.id, name: s.name, price: priceOf(state, s), dur: s.dur, icon: s.icon });
 
@@ -45,13 +48,38 @@ export const BARBERS = [
 export const SCENES = ['1567894340315-735d7c361db0', '1512864084360-7c0c4d0a0845', '1653758265969-b048bb0b328a', '1686671805337-7d8aa64b965f', '1699641975121-5c3f55a553e5'].map((id) => photo(id, 900));
 export const METHOD_STYLE = { cash: ['#E9E4DA', 'F'], wave: ['#1DC8F2', 'W'], om: ['#FF7900', 'OM'], mtn: ['#FFCB05', 'M'] };
 export const FOND = 10000;
+export const SALON = { name: "M'Badon", space: 'espace hommes', id: null };
+// Liens client : la démo garde ses adresses courtes, le pilote ajoute le salon.
+export const LINKS = { carte: () => '#carte', ticket: (t) => '#ticket-' + t.n };
+const avatar = (name) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='#26262A'/><text x='50' y='62' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='38' fill='#F2F2F2'>${initials(name)}</text></svg>`);
+export const fondOf = (state) => (state && state.fond != null ? state.fond : FOND);
 
-export const METHODS = [
+export const ALL_METHODS = [
   { id: 'cash', name: 'Espèces' },
   { id: 'wave', name: 'Wave' },
   { id: 'om', name: 'Orange Money' },
   { id: 'mtn', name: 'MTN MoMo' },
 ];
+export const METHODS = ALL_METHODS.slice();
+
+// Pilote : la configuration du salon (équipe, carte, moyens de paiement) vient de la base.
+// Les tableaux exportés sont remplis sur place pour que tous les écrans les voient.
+const fill = (arr, items) => { arr.splice(0, arr.length, ...items); };
+export const initials = (name) => (name || '?').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+export const famIcon = (fam) => (FAMILIES_ALL.find((f) => f.id === fam) || FAMILIES_ALL[0]).icon;
+export function setConfig({ staff, services, salon }) {
+  const bar = staff.filter((x) => x.active && (x.role === 'coiffeur' || (x.role === 'gerant' && x.chair)))
+    .sort((a, b) => (a.chair || 99) - (b.chair || 99) || a.sort - b.sort)
+    .map((x) => ({ id: x.id, name: x.name, chair: x.chair, ini: initials(x.name), img: x.photo_url || avatar(x.name) }));
+  fill(BARBERS, bar);
+  const cat = services.filter((x) => x.active).sort((a, b) => a.sort - b.sort || a.price - b.price)
+    .map((x) => ({ id: x.id, fam: x.fam, name: x.name, price: x.price, dur: x.dur, icon: x.icon || famIcon(x.fam), desc: x.descr || '', from: x.from_price, poster: x.poster, img: x.photo_url || undefined }));
+  fill(CATALOG, cat);
+  fill(EXTRAS, cat.filter((x) => x.fam !== 'coupes' && !x.from));
+  fill(FAMILIES, FAMILIES_ALL.filter((f) => cat.some((x) => x.fam === f.id)));
+  fill(METHODS, ALL_METHODS.filter((m) => (salon?.methods || ['cash']).includes(m.id)));
+  if (salon) { SALON.name = salon.name; SALON.space = (salon.space || '').toLowerCase(); SALON.id = salon.id; }
+}
 
 const S = Object.fromEntries(CATALOG.map((s) => [s.id, s]));
 const it = (...ids) => ids.map((id) => item(null, S[id]));
@@ -135,21 +163,25 @@ export function plan(state, now) {
   const eta = {};
   const waiting = state.tickets.filter((t) => t.status === 'waiting').sort((a, b) => a.n - b.n);
   for (const t of waiting) {
-    const bid = t.pref !== 'any' ? t.pref : earliest(free);
+    const bid = t.pref !== 'any' && t.pref in free ? t.pref : earliest(free);
+    if (free[bid] == null) free[bid] = now;
     eta[t.n] = { barber: bid, at: free[bid] };
     free[bid] += duration(t);
   }
   const first = earliest(free);
-  return { free, eta, first, firstAt: free[first] };
+  return { free, eta, first, firstAt: free[first] ?? now };
 }
 function earliest(free) {
-  return Object.keys(free).reduce((a, b) => (free[b] < free[a] ? b : a));
+  const k = Object.keys(free);
+  if (!k.length) return 'any';
+  return k.reduce((a, b) => (free[b] < free[a] ? b : a));
 }
 
 export function dayStats(state) {
   const paidT = state.tickets.filter((t) => t.status === 'paid');
   const rev = paidT.reduce((s, t) => s + total(t), 0);
-  const byMethod = Object.fromEntries(METHODS.map((m) => [m.id, 0]));
-  for (const t of paidT) byMethod[t.method] += total(t);
-  return { rev, n: paidT.length, avg: paidT.length ? rev / paidT.length : 0, byMethod, paid: paidT };
+  const byMethod = Object.fromEntries(ALL_METHODS.map((m) => [m.id, 0]));
+  for (const t of paidT) byMethod[t.method] = (byMethod[t.method] || 0) + total(t);
+  const outs = (state.outs || []).reduce((a, o) => a + o.amount, 0);
+  return { rev, n: paidT.length, avg: paidT.length ? rev / paidT.length : 0, byMethod, paid: paidT, outs };
 }

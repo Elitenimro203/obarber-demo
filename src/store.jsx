@@ -19,7 +19,7 @@ export function reducer(s, a) {
     case 'reset':
       return { ...seed(a.scenario, a.resetAt), prices: (s && s.prices) || {} };
     case 'add':
-      return { ...s, tickets: [...s.tickets, { n: nextN(), name: a.name, items: a.items, pref: a.pref, status: 'waiting', created: now, src: a.src || 'caisse' }] };
+      return { ...s, tickets: [...s.tickets, { n: nextN(), lid: a.lid, name: a.name || '', items: a.items, pref: a.pref || 'any', status: 'waiting', created: now, src: a.src || 'caisse' }] };
     case 'arrive': {
       const ap = s.appts.find((x) => x.id === a.id);
       if (!ap) return s;
@@ -59,6 +59,20 @@ export function reducer(s, a) {
       return find(a.n) ? upd(a.n, () => ({ loyalty: a.value })) : s;
     case 'price':
       return { ...s, prices: { ...(s.prices || {}), [a.id]: Math.max(0, Math.round(a.price)) } };
+    case 'cancel': {
+      // Client parti avant son tour, ou erreur de saisie : le ticket reste visible, barré.
+      const t = find(a.n);
+      if (!t || !['waiting', 'service', 'topay'].includes(t.status)) return s;
+      return upd(a.n, () => ({ status: 'cancelled', cancelReason: a.reason || '', cancelledAt: now, cancelBy: a.by }));
+    }
+    case 'refund': {
+      // Annuler un encaissement : jamais effacé, le patron voit qui, quand et pourquoi.
+      const t = find(a.n);
+      if (!t || t.status !== 'paid') return s;
+      return upd(a.n, () => ({ status: 'cancelled', refunded: true, cancelReason: a.reason || '', cancelledAt: now, cancelBy: a.by }));
+    }
+    case 'out':
+      return { ...s, outs: [...(s.outs || []), { at: now, amount: Math.max(0, Math.round(a.amount)), reason: a.reason || '', by: a.by }] };
     case 'close':
       return s.closure ? s : { ...s, closure: { at: now, ...a.data } };
     default:
@@ -73,15 +87,15 @@ function readRoute() {
   return h || 'accueil';
 }
 
-export function StoreProvider({ children }) {
-  const sync = useMemo(() => createSync(reducer), []);
+export function StoreProvider({ children, sync: given, mode = 'demo', actor = null, setActor = () => {}, account = null }) {
+  const sync = useMemo(() => given || createSync(reducer), [given]);
   const [snap, setSnap] = useState(() => sync.snapshot());
   useEffect(() => sync.subscribe(setSnap), [sync]);
 
   const state = snap.state;
   const ref = useRef(state);
   ref.current = state;
-  const dispatch = useCallback((a) => sync.dispatch({ ...a, now: nowOf(ref.current) }), [sync]);
+  const dispatch = useCallback((a) => sync.dispatch({ ...a, now: nowOf(ref.current), ...(actor && !a.by ? { by: actor.id } : {}) }), [sync, actor]);
 
   // Horloge de la démo : minutes d'attente, chronomètre, heures estimées.
   const [, setTick] = useState(0);
@@ -102,7 +116,7 @@ export function StoreProvider({ children }) {
   const poste = route.startsWith('caisse') ? 'caisse' : route.startsWith('coiffeur') ? 'coiffeur' : route.startsWith('patron') ? 'patron' : 'accueil';
   useEffect(() => { sync.setPoste(poste); }, [sync, poste]);
 
-  const value = { state, dispatch, now: nowOf(state), route, go, net: snap.net, sync };
+  const value = { state, dispatch, now: nowOf(state), route, go, net: snap.net, sync, mode, actor, setActor, account, ready: snap.ready !== false };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

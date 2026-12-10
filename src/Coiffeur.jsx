@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useStore } from './store.jsx';
-import { BARBERS, EXTRAS, SCENES, item, priceOf, plan, total, label, who, money, clock, duration } from './data.js';
+import { SALON, BARBERS, EXTRAS, SCENES, item, priceOf, plan, total, label, who, money, clock, duration } from './data.js';
 import { Ic, Ring, Sheet, useToast, Nav, buzz, today, NetBadge } from './ui.jsx';
 
 export function ChoixCoiffeur() {
@@ -21,7 +21,7 @@ export function ChoixCoiffeur() {
 }
 
 export default function Coiffeur({ id }) {
-  const { state, dispatch, now, go } = useStore();
+  const { state, dispatch, now, go, mode, setActor } = useStore();
   const [toastNode, toast] = useToast();
   const [doneOpen, setDoneOpen] = useState(false);
   const [avail, setAvail] = useState(true);
@@ -45,7 +45,7 @@ export default function Coiffeur({ id }) {
       <main className="app">
         <header className="top">
           <button type="button" className="press" onClick={() => go('accueil')} aria-label="Changer de poste" style={{ padding: 0 }}><img className="me" src={me.img} alt="" /></button>
-          <div className="hi"><small>Fauteuil {me.chair} · M'Badon</small><b>{me.name}</b></div>
+          <div className="hi"><small>Fauteuil {me.chair} · {SALON.name}</small><b>{me.name}</b></div>
           <button type="button" className={'avail press' + (avail ? '' : ' off')} onClick={() => { setAvail(!avail); buzz(); toast(avail ? 'Pause enregistrée' : 'Tu es disponible', avail ? 'La caisse le voit' : 'La caisse peut t\'envoyer des clients'); }}><i />{avail ? 'Disponible' : 'En pause'}</button>
         </header>
 
@@ -91,7 +91,7 @@ export default function Coiffeur({ id }) {
         { icon: 'chair', label: 'Mon client', on: true, onClick: () => window.scrollTo({ top: 0, behavior: 'smooth' }) },
         { icon: 'list', label: 'Registre', onClick: () => document.querySelector('.reg')?.scrollIntoView({ behavior: 'smooth' }) },
         { icon: 'plus', label: 'Terminé', plus: true, onClick: () => cur && setDoneOpen(true) },
-        { icon: 'user', label: 'Changer de coiffeur', onClick: () => go('coiffeur') },
+        mode === 'pilot' ? { icon: 'user', label: "Changer d'utilisateur", onClick: () => setActor(null) } : { icon: 'user', label: 'Changer de coiffeur', onClick: () => go('coiffeur') },
         { icon: 'swap', label: 'Changer de poste', onClick: () => go('accueil') },
       ]} />
 

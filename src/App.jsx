@@ -7,6 +7,8 @@ import Coiffeur, { ChoixCoiffeur } from './Coiffeur.jsx';
 import Patron from './Patron.jsx';
 import Ticket from './Ticket.jsx';
 import Carte from './Carte.jsx';
+import Gestion from './Gestion.jsx';
+import PilotHome from './PilotHome.jsx';
 
 function Accueil() {
   const { go, dispatch } = useStore();
@@ -53,17 +55,24 @@ function Accueil() {
   );
 }
 
+// Les identifiants du pilote contiennent des tirets (uuid) : on découpe la route avec soin.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/;
+export function parseTicket(rest) {
+  const m = rest.match(UUID);
+  return m ? { sid: m[0], lid: rest.slice(m[0].length + 1) } : { n: +rest };
+}
+
 export default function App() {
-  const { route, net } = useStore();
-  const parts = route.split('-');
+  const { route, net, mode } = useStore();
   let view;
   if (route.startsWith('caisse')) view = <Caisse />;
   else if (route === 'coiffeur') view = <ChoixCoiffeur />;
-  else if (parts[0] === 'coiffeur') view = <Coiffeur id={parts[1]} />;
+  else if (route.startsWith('coiffeur-')) view = <Coiffeur id={route.slice(9)} />;
   else if (route.startsWith('patron')) view = <Patron />;
-  else if (route === 'carte') view = <Carte />;
-  else if (parts[0] === 'ticket') view = <Ticket n={+parts[1]} />;
-  else view = <Accueil />;
+  else if (route.startsWith('gestion') && mode === 'pilot') view = <Gestion />;
+  else if (route === 'carte' || route.startsWith('carte-')) view = <Carte />;
+  else if (route.startsWith('ticket-')) { const t = parseTicket(route.slice(7)); view = <Ticket n={t.n} lid={t.lid} />; }
+  else view = mode === 'pilot' ? <PilotHome /> : <Accueil />;
   const off = net.status === 'offline' && route !== 'accueil';
   return (
     <div key={route.split('-')[0]}>

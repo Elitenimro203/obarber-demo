@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import { useStore } from './store.jsx';
-import { CATALOG, item, priceOf, BARBERS, METHODS, METHOD_STYLE, SCENES, FOND, plan, total, label, who, barberName, money, clock, duration, dayStats, roundUp5 } from './data.js';
+import { SALON, LINKS, fondOf, CATALOG, item, priceOf, BARBERS, METHODS, METHOD_STYLE, SCENES, FOND, plan, total, label, who, barberName, money, clock, duration, dayStats, roundUp5 } from './data.js';
 import { Ic, Logo, NetBadge, Ring, Sheet, useToast, Nav, buzz, today } from './ui.jsx';
 import { CatalogList } from './Carte.jsx';
 
 const chez = (n) => (/^[AEIOUYÉH]/i.test(n) ? "d'" + n : 'de ' + n);
-export const ticketUrl = (n) => `${location.origin}${location.pathname}#ticket-${n}`;
+export const ticketUrl = (t) => `${location.origin}${location.pathname}${LINKS.ticket(t)}`;
 
 export function Qr({ text }) {
   const svg = useMemo(() => { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }, [text]);
@@ -36,7 +36,7 @@ export default function Caisse() {
       <main className="app">
         <header className="top">
           <Logo />
-          <div className="hi"><small><NetBadge /></small><b>M'Badon · {today()}, {clock(now)}</b></div>
+          <div className="hi"><small><NetBadge /></small><b>{SALON.name} · {today()}, {clock(now)}</b></div>
           <button type="button" className="rb press" aria-label="Ticket client" onClick={() => nx && setSheet({ k: 'ticket', n: nx.n })}><Ic name="ticket" /></button>
         </header>
 
@@ -174,12 +174,12 @@ function NewSheet({ p, done }) {
 }
 
 function CarteSheet() {
-  const url = `${location.origin}${location.pathname}#carte`;
+  const url = `${location.origin}${location.pathname}${LINKS.carte()}`;
   return (<>
     <h3>La carte, à l'entrée</h3><div className="sub">À imprimer près de la porte : le client voit les prix, choisit sa coupe et prend son ticket tout seul.</div>
     <Qr text={url} />
     <div className="lines">Il apparaît dans la file, marqué « par QR ».</div>
-    <a className="cta press" style={{ display: 'grid', placeItems: 'center', textDecoration: 'none' }} href="#carte" target="_blank" rel="noreferrer">Ouvrir la carte</a>
+    <a className="cta press" style={{ display: 'grid', placeItems: 'center', textDecoration: 'none' }} href={LINKS.carte()} target="_blank" rel="noreferrer">Ouvrir la carte</a>
   </>);
 }
 
@@ -188,14 +188,14 @@ function TicketSheet({ n }) {
   const t = state.tickets.find((x) => x.n === n);
   if (!t) return null;
   const p = plan(state, now);
-  const url = ticketUrl(n);
+  const url = ticketUrl(t);
   return (<>
     <h3>Ticket du Nº {n}</h3><div className="sub">Le client scanne, il suit son tour sans rien installer.</div>
     <Qr text={url} />
     <div className="lines">{t.status === 'waiting' ? `Passage estimé vers ${clock(p.eta[n].at)}` : label(t)}</div>
     <div className="actions" style={{ gridTemplateColumns: '1fr 1fr', marginTop: 16 }}>
-      <a className="btn ghost press" style={{ textDecoration: 'none' }} href={`https://wa.me/?text=${encodeURIComponent(`O'Barber M'Badon : ton ticket Nº ${n}. Suis ton tour ici : ${url}`)}`} target="_blank" rel="noreferrer"><Ic name="phone" /> WhatsApp</a>
-      <a className="btn press" style={{ textDecoration: 'none' }} href={'#ticket-' + n} target="_blank" rel="noreferrer"><Ic name="ticket" /> Ouvrir</a>
+      <a className="btn ghost press" style={{ textDecoration: 'none' }} href={`https://wa.me/?text=${encodeURIComponent(`O'Barber ${SALON.name} : ton ticket Nº ${n}. Suis ton tour ici : ${url}`)}`} target="_blank" rel="noreferrer"><Ic name="phone" /> WhatsApp</a>
+      <a className="btn press" style={{ textDecoration: 'none' }} href={LINKS.ticket(t)} target="_blank" rel="noreferrer"><Ic name="ticket" /> Ouvrir</a>
     </div>
   </>);
 }
@@ -215,7 +215,7 @@ function CloseSheet({ done }) {
   const { state, dispatch, now } = useStore();
   const st = dayStats(state);
   const [v, setV] = useState('');
-  const exp = st.byMethod.cash + FOND;
+  const exp = st.byMethod.cash + fondOf(state) - st.outs;
   const num = +v.replace(/\D/g, '') || 0;
   const d = num - exp;
   const unpaid = state.tickets.filter((t) => t.status === 'topay').length;
@@ -224,10 +224,10 @@ function CloseSheet({ done }) {
     return (<><h3>Caisse clôturée</h3><div className="sub">à {clock(c.at)}</div><div className="amt">{money(c.rev)}<small> FCFA</small></div><div className="lines">{c.diff === 0 ? 'Caisse juste' : `Écart signalé : ${money(c.diff)} F`}</div></>);
   }
   return (<>
-    <h3>Clôture de caisse</h3><div className="sub">{today()} · M'Badon · {st.n} clients encaissés</div>
+    <h3>Clôture de caisse</h3><div className="sub">{today()} · {SALON.name} · {st.n} clients encaissés</div>
     <div className="amt">{money(st.rev)}<small> FCFA</small></div><div className="lines">encaissés aujourd'hui</div>
     <div className="cl">{METHODS.map((m) => <div key={m.id} className="ln"><span className="lg" style={{ background: METHOD_STYLE[m.id][0] }}>{METHOD_STYLE[m.id][1]}</span>{m.name}<b>{money(st.byMethod[m.id])} F</b></div>)}</div>
-    <div className="lab">Espèces comptées dans la caisse (fond de {money(FOND)} F compris)</div>
+    <div className="lab">Espèces comptées dans la caisse (fond de {money(fondOf(state))} F compris{st.outs ? `, sorties de ${money(st.outs)} F déduites` : ''})</div>
     <label className="count"><input inputMode="numeric" placeholder="0" value={v} onChange={(e) => { const x = +e.target.value.replace(/\D/g, ''); setV(x ? money(x) : ''); }} /><span>F</span></label>
     {!num ? <div className="gap wait"><span>Attendu : {money(exp)} F</span><span /></div>
       : d === 0 ? <div className="gap ok"><span>Caisse juste</span><span>0 F</span></div>

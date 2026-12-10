@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from './store.jsx';
-import { CATALOG, priceOf, BARBERS, METHODS, METHOD_STYLE, SCENES, SALON2, dayStats, total, label, money, clock, duration, barberName } from './data.js';
+import { SALON, CATALOG, priceOf, BARBERS, METHODS, METHOD_STYLE, SCENES, SALON2, dayStats, total, label, money, clock, duration, barberName } from './data.js';
 import { Ic, Ring, useToast, Nav, today, NetBadge, Sheet, buzz } from './ui.jsx';
 import { CatalogList } from './Carte.jsx';
 
@@ -22,7 +22,8 @@ function Count({ value }) {
 }
 
 export default function Patron() {
-  const { state, now, go } = useStore();
+  const { state, now, go, mode, actor } = useStore();
+  const pilot = mode === 'pilot';
   const [toastNode, toast] = useToast();
   const [seg, setSeg] = useState('mb');
   const [carte, setCarte] = useState(false);
@@ -37,7 +38,7 @@ export default function Patron() {
   const waitAvg = started.length ? Math.round(started.reduce((s, t) => s + (t.started - t.created), 0) / started.length) : 0;
   const waiting = state.tickets.filter((t) => t.status === 'waiting').sort((a, b) => a.n - b.n);
   const busy = BARBERS.filter((b) => state.tickets.some((t) => t.status === 'service' && t.barber === b.id)).length;
-  const mb = { name: "M'Badon", rev: st.rev, n: st.n, wait: waitAvg, mix: st.byMethod, img: SCENES[0] };
+  const mb = { name: SALON.name, rev: st.rev, n: st.n, wait: waitAvg, mix: st.byMethod, img: SCENES[0] };
   const rp = { name: SALON2.name, rev: SALON2.today.rev, n: SALON2.today.n, wait: SALON2.today.wait, mix: R2.mix, img: SCENES[2] };
   const all = { name: 'Les deux', rev: mb.rev + rp.rev, n: mb.n + rp.n, wait: Math.round((mb.wait * mb.n + rp.wait * rp.n) / Math.max(1, mb.n + rp.n)), mix: Object.fromEntries(METHODS.map((m) => [m.id, mb.mix[m.id] + rp.mix[m.id]])), img: SCENES[3] };
   const v = seg === 'mb' ? mb : seg === 'rp' ? rp : all;
@@ -52,16 +53,16 @@ export default function Patron() {
       <main className="app">
         <header className="top">
           <button type="button" className="logo press" onClick={() => go('accueil')}>O’ BARBER</button>
-          <div className="hi"><small><NetBadge /></small><b>Bonsoir, patron</b></div>
+          <div className="hi"><small><NetBadge /></small><b>{pilot ? `${new Date().getHours() < 18 ? 'Bonjour' : 'Bonsoir'}, ${actor?.name?.split(' ')[0] || ''}` : 'Bonsoir, patron'}</b></div>
           <button type="button" className="rb press" aria-label="Notifications"><Ic name="bell" />{state.closure && <span className="n" />}</button>
         </header>
-        <div className="seg">{[['mb', "M'Badon"], ['rp', SALON2.name], ['all', 'Les deux']].map(([k, l]) => <button type="button" key={k} className={seg === k ? 'on' : ''} onClick={() => setSeg(k)}>{l}</button>)}</div>
+        {!pilot && <div className="seg">{[['mb', SALON.name], ['rp', SALON2.name], ['all', 'Les deux']].map(([k, l]) => <button type="button" key={k} className={seg === k ? 'on' : ''} onClick={() => setSeg(k)}>{l}</button>)}</div>}
 
         <section className="hero swap" key={seg}>
           <img src={v.img} alt="" />
           {seg === 'mb' && waiting.length > 0 && <div className="float"><div className="stack">{waiting.slice(0, 3).map((w) => <i key={w.n}>{w.n}</i>)}</div><div><b>{waiting.length}</b><small>en attente</small></div></div>}
           <div className="tx">
-            <span className="chip"><span className="live"><i /> {seg === 'mb' ? 'En direct' : seg === 'rp' ? 'Fictif' : 'En direct + fictif'}</span></span> <span className="chip acc">{today()}, {clock(now)}</span>
+            <span className="chip"><span className="live"><i /> {pilot || seg === 'mb' ? 'En direct' : seg === 'rp' ? 'Fictif' : 'En direct + fictif'}</span></span> <span className="chip acc">{today()}, {clock(now)}</span>
             <div className="big"><Count value={v.rev} /></div>
             <div className="sub">encaissés aujourd'hui · {v.n} clients</div>
           </div>
@@ -69,15 +70,15 @@ export default function Patron() {
         <div className="kpis">
           <div className="kpi"><b>{v.wait} min</b><span>attente moyenne</span></div>
           <div className="kpi"><b>{money(Math.round(v.rev / Math.max(1, v.n) / 50) * 50)} F</b><span>panier moyen</span></div>
-          <div className="kpi"><b>{seg === 'mb' ? `${busy}/3` : seg === 'rp' ? '2/3' : `${busy + 2}/6`}</b><span>fauteuils pris</span></div>
+          <div className="kpi"><b>{seg === 'mb' ? `${busy}/${BARBERS.length}` : seg === 'rp' ? '2/3' : `${busy + 2}/6`}</b><span>fauteuils pris</span></div>
         </div>
 
         {state.closure && seg !== 'rp' && (
-          <div className="pay" style={{ marginTop: 10 }}><div className="ic"><Ic name="check" /></div><div className="t"><b>Caisse de M'Badon clôturée à {clock(state.closure.at)}</b><span>{state.closure.diff === 0 ? 'Caisse juste' : `Écart de ${money(state.closure.diff)} F`}</span></div></div>
+          <div className="pay" style={{ marginTop: 10 }}><div className="ic"><Ic name="check" /></div><div className="t"><b>Caisse de {SALON.name} clôturée à {clock(state.closure.at)}</b><span>{state.closure.diff === 0 ? 'Caisse juste' : `Écart de ${money(state.closure.diff)} F`}</span></div></div>
         )}
 
         {seg !== 'rp' && (<>
-          <div className="sec"><h2>L'équipe de M'Badon</h2><span>en ce moment</span></div>
+          <div className="sec"><h2>L'équipe de {SALON.name}</h2><span>en ce moment</span></div>
           <section className="bars">
             {BARBERS.map((b) => {
               const c = state.tickets.find((t) => t.status === 'service' && t.barber === b.id);
@@ -95,6 +96,7 @@ export default function Patron() {
           <div className="mixl">{METHODS.map((m) => <div key={m.id}><i style={{ background: METHOD_STYLE[m.id][0] }} />{m.name}<b>{Math.round(v.mix[m.id] / mixTot * 100)} %</b></div>)}</div>
         </section>
 
+        {!pilot && (<>
         <div className="sec"><h2>Tes salons</h2><span>aujourd'hui</span></div>
         <section className="cmp">
           {[['mb', mb], ['rp', rp]].map(([k, s]) => (
@@ -105,19 +107,27 @@ export default function Patron() {
           ))}
         </section>
 
+        </>)}
+        {pilot ? (<>
+        <div className="sec"><h2>Équipe, carte et prix</h2><span>{CATALOG.length} prestations</span></div>
+        <button type="button" className="pay press" style={{ width: '100%', textAlign: 'left' }} onClick={() => go('gestion')}>
+          <div className="ic"><Ic name="book" /></div><div className="t"><b>Ouvrir la gestion</b><span>Ajouter un coiffeur, changer un prix : tous les téléphones suivent</span></div><Ic name="arrow" style={{ color: 'var(--mute)' }} />
+        </button>
+        </>) : (<>
         <div className="sec"><h2>La carte et les prix</h2><span>{Object.keys(state.prices || {}).length ? `${Object.keys(state.prices).length} prix modifiés` : `${CATALOG.length} prestations`}</span></div>
         <button type="button" className="pay press" style={{ width: '100%', textAlign: 'left' }} onClick={() => setCarte(true)}>
           <div className="ic"><Ic name="book" /></div><div className="t"><b>Modifier la carte</b><span>Un prix changé ici change partout : caisse, coiffeurs, carte des clients</span></div><Ic name="arrow" style={{ color: 'var(--mute)' }} />
         </button>
 
         <div className="sec"><h2>La semaine</h2><span>clients par jour</span></div>
-        <section className="week">
+        <section className="week" key="wk">
           <div className="wk">{WEEK.map((d, i) => { const val = i === dow ? v.n : TYP[i] * mul; const cls = i === dow ? 'today' : (i === 0 || i >= 5) ? 'pk' : ''; return <div key={d} className={cls}><em style={{ height: `${Math.max(6, Math.min(100, val / mx * 100))}%`, opacity: i > dow ? 0.35 : 1 }} /><span>{d}</span></div>; })}</div>
           <div className="wnote">Les pics restent <b>le lundi et le week-end</b>. Les autres jours de la semaine sont fictifs.</div>
         </section>
+        </>)}
 
         {seg !== 'rp' && (<>
-          <div className="sec"><h2>Au fil de l'eau</h2><span>M'Badon</span></div>
+          <div className="sec"><h2>Au fil de l'eau</h2><span>{SALON.name}</span></div>
           <section className="feed">
             {feed.map((t) => (
               <div key={t.n} className="f"><span className="lg" style={{ background: METHOD_STYLE[t.method][0] }}>{METHOD_STYLE[t.method][1]}</span><div className="t"><b>Nº {t.n} encaissé · {label(t)}</b><span>{barberName(t.barber)} · {METHODS.find((m) => m.id === t.method)?.name} · {now - t.paidAt < 1 ? "à l'instant" : now - t.paidAt < 90 ? `il y a ${Math.round(now - t.paidAt)} min` : clock(t.paidAt)}</span></div><div className="a">{money(total(t))} F</div></div>
@@ -127,8 +137,13 @@ export default function Patron() {
       </main>
       <Nav items={[
         { icon: 'home', label: 'En direct', on: true, onClick: () => window.scrollTo({ top: 0, behavior: 'smooth' }) },
-        { icon: 'pin', label: 'Salons', onClick: () => document.querySelector('.cmp')?.scrollIntoView({ behavior: 'smooth' }) },
-        { icon: 'chart', label: 'La semaine', plus: true, onClick: () => document.querySelector('.week')?.scrollIntoView({ behavior: 'smooth' }) },
+        ...(pilot ? [
+          { icon: 'till', label: 'Caisse', onClick: () => go('caisse') },
+          { icon: 'book', label: 'Gestion', plus: true, onClick: () => go('gestion') },
+        ] : [
+          { icon: 'pin', label: 'Salons', onClick: () => document.querySelector('.cmp')?.scrollIntoView({ behavior: 'smooth' }) },
+          { icon: 'chart', label: 'La semaine', plus: true, onClick: () => document.querySelector('.week')?.scrollIntoView({ behavior: 'smooth' }) },
+        ]),
         { icon: 'user', label: 'Équipe', onClick: () => document.querySelector('.bars')?.scrollIntoView({ behavior: 'smooth' }) },
         { icon: 'swap', label: 'Changer de poste', onClick: () => go('accueil') },
       ]} />
@@ -143,7 +158,7 @@ function PriceSheet({ toast, close }) {
   const [fam, setFam] = useState('coupes');
   const set = (s, v) => { dispatch({ type: 'price', id: s.id, price: v }); buzz(); };
   return (<>
-    <h3>La carte de M'Badon</h3><div className="sub">Ajuste par pas de 500 F. Seuls la coupe homme et la coupe enfant viennent de l'affiche du salon : les autres prix sont à confirmer.</div>
+    <h3>La carte de {SALON.name}</h3><div className="sub">Ajuste par pas de 500 F. Seuls la coupe homme et la coupe enfant viennent de l'affiche du salon : les autres prix sont à confirmer.</div>
     <CatalogList compact fam={fam} setFam={setFam} right={(s, v) => (
       <span className="step" onClick={(e) => e.stopPropagation()}>
         <span role="button" tabIndex={0} className="press" style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--card2)', display: 'grid', placeItems: 'center' }} onClick={() => set(s, Math.max(0, v - 500))} aria-label="Baisser"><Ic name="minus" size={16} /></span>
